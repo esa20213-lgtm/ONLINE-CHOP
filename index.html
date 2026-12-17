@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOUKNA — Souk dyal kolchi</title>
+<meta name="description" content="SOUKNA — bi3 w chri b darija. Marketplace mode: ay wa7ed y7at produit dyalou w ybi3.">
+<style>
+  :root{--green:#0b4f3a;--green2:#0e6b4f;--sand:#f6efe3;--coral:#ff6b4a;--ink:#1c2420;--muted:#6b7670;--card:#fff;--line:#e7ddcb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sand);color:var(--ink)}
+  header{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:26px;letter-spacing:1px}
+  .logo .mark{width:40px;height:40px;border:3px solid var(--coral);border-radius:20px 20px 6px 6px;display:grid;place-items:center;font-size:22px;color:var(--coral);background:rgba(255,255,255,.06)}
+  nav{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+  nav button.active{background:var(--coral);border-color:var(--coral)}
+  .hero{padding:44px 20px 30px;text-align:center;background:linear-gradient(180deg,#eef3ec,var(--sand))}
+  .hero h1{font-size:clamp(30px,6vw,52px);color:var(--green);letter-spacing:.5px}
+  .hero p{color:var(--muted);margin:10px auto 20px;max-width:560px;font-size:17px}
+  .cta{background:var(--coral);color:#fff;border:0;padding:14px 28px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(255,107,74,.35)}
+  main{max-width:1100px;margin:0 auto;padding:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card .img{height:170px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#e9f2ec,#f6efe3)}
+  .card .img img{width:100%;height:100%;object-fit:cover}
+  .card .body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .seller{font-size:12px;color:var(--green2);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .price{font-size:20px;font-weight:900;color:var(--green)}
+  .muted{color:var(--muted);font-size:14px}
+  select,input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .btn{background:var(--green);color:#fff;border:0;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:auto}
+  .btn.coral{background:var(--coral)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;max-width:640px;margin:0 auto}
+  .panel h2{color:var(--green);margin-bottom:6px}
+  .panel form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
+  .hidden{display:none}
+  .cart-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .total{font-size:20px;font-weight:900;color:var(--green);text-align:end;margin-top:12px}
+  .toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:fit-content;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:20}
+  .toast.show{opacity:1}
+  footer{text-align:center;color:var(--muted);padding:30px 20px;font-size:14px}
+  .badge{display:inline-block;background:#e9f2ec;color:var(--green);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="mark">S</span> SOUKNA</div>
+  <nav>
+    <button data-view="shop" class="active">Boutique</button>
+    <button data-view="sell">Bi3</button>
+    <button data-view="cart">Panier (<span id="cartCount">0</span>)</button>
+    <button data-view="brand">Brand</button>
+  </nav>
+</header>
+
+<section class="hero" id="hero">
+  <h1>SOUK DYAL KOLCHI.</h1>
+  <p>Souk dyal kolchi — bi3 w chri b darija. Ay wa7ed ydkhol, y7at produit dyalou, w ybi3 bla compte wla permission.</p>
+  <button class="cta" onclick="show('sell')">7at produit dyalek</button>
+</section>
+
+<main>
+  <section id="view-shop">
+    <div class="row" style="margin-bottom:16px">
+      <input id="search" type="search" placeholder="9alleb 3la produit..." oninput="render()">
+      <select id="cat" onchange="render()" style="max-width:200px">
+        <option value="">Kolchi</option><option>Hoodies</option><option>Sneakers</option>
+        <option>Pantalons</option><option>Vestes</option><option>Robes</option><option>Accessoires</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="view-sell" class="hidden">
+    <div class="panel">
+      <h2>7at produit dyalek</h2>
+      <p class="muted">Bla compte, bla permission — produit dyalek ghadi yban direct f boutique.</p>
+      <form id="sellForm">
+        <label>Smit boutique dyalek<input required name="seller" placeholder="Masalan: Yassine Store"></label>
+        <label>Smit produit<input required name="name" placeholder="Masalan: Hoodie oversize"></label>
+        <div class="row">
+          <label>Catégorie<select name="category"><option>Hoodies</option><option>Sneakers</option><option>Pantalons</option><option>Vestes</option><option>Robes</option><option>Accessoires</option></select></label>
+          <label>Taman (MAD)<input required name="price" type="number" min="1" placeholder="299"></label>
+        </div>
+        <div class="row">
+          <label>Tailles<input name="sizes" placeholder="S, M, L, XL" value="S, M, L, XL"></label>
+          <label>Couleurs<input name="colors" placeholder="Noir, Blanc" value="Noir, Blanc"></label>
+        </div>
+        <label>Photo (lien image, ikhtiyari)<input name="photo" type="url" placeholder="https://..."></label>
+        <label>Description<textarea name="desc" rows="3" placeholder="Wasf produit dyalek..."></textarea></label>
+        <p class="muted">Commission SOUKNA: 10% 3la kol bi3a. Masalan produit b <b id="commExample">300</b> MAD → lik <b id="commNet">270</b> MAD.</p>
+        <button class="btn coral" type="submit">7at produit</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-cart" class="hidden">
+    <div class="panel">
+      <h2>Panier dyalek</h2>
+      <div id="cartItems"></div>
+      <div class="total" id="cartTotal"></div>
+      <form id="orderForm">
+        <label>Smitk<input required name="name" placeholder="Smitk l kamla"></label>
+        <label>Téléphone<input required name="phone" type="tel" placeholder="06 XX XX XX XX"></label>
+        <label>Adresse / ville<input required name="address" placeholder="Adresse dyal livraison"></label>
+        <p class="muted">Paiement à la livraison — tkhallas mli touslek commande.</p>
+        <button class="btn coral" type="submit">Commandi daba</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-brand" class="hidden">
+    <div class="panel" style="text-align:center">
+      <div class="logo" style="justify-content:center;color:var(--green)"><span class="mark">S</span> SOUKNA</div>
+      <p style="margin:14px 0"><b>Souk dyal kolchi — bi3 w chri b darija.</b></p>
+      <p class="muted">SOUKNA hiya souk dyalna: machi boutique dyal wa7ed, souk dyal nas kamlin. Ay wa7ed ydkhol ybi3, w ay wa7ed ychri. L logo harf S mrssoum b7al khayt dakhel bab souk — khayt dyal l hwayej, w bab maftou7 l kolchi.</p>
+      <p style="margin-top:14px"><span class="badge">Vert profond</span> <span class="badge">Sable</span> <span class="badge">Corail</span></p>
+    </div>
+  </section>
+</main>
+
+<footer>SOUKNA — en ligne shop · Souk dyal kolchi</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const STARTERS=[
+ {seller:"SOUKNA",name:"Hoodie oversize",category:"Hoodies",price:299,sizes:"S, M, L, XL",colors:"Noir, Beige",emoji:"🧥",desc:"Hoodie tqil, coupe oversize."},
+ {seller:"SOUKNA",name:"Sneakers blanches",category:"Sneakers",price:449,sizes:"40, 41, 42, 43, 44",colors:"Blanc",emoji:"👟",desc:"Sneakers khfifa l kol nhar."},
+ {seller:"SOUKNA",name:"Cargo pantalon",category:"Pantalons",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, Noir",emoji:"👖",desc:"Cargo b jyoub kbar."},
+ {seller:"SOUKNA",name:"Manteau long",category:"Vestes",price:599,sizes:"M, L, XL",colors:"Camel, Noir",emoji:"🧥",desc:"Manteau dyal chta, dafi bzaf."},
+ {seller:"SOUKNA",name:"Veste jean",category:"Vestes",price:349,sizes:"S, M, L",colors:"Bleu",emoji:"🧥",desc:"Veste jean classique."},
+ {seller:"SOUKNA",name:"Robe été",category:"Robes",price:259,sizes:"S, M, L",colors:"Rouge, Vert",emoji:"👗",desc:"Robe khfifa l sif."},
+ {seller:"SOUKNA",name:"Survêtement complet",category:"Hoodies",price:399,sizes:"M, L, XL",colors:"Gris, Noir",emoji:"🏃",desc:"Ensemble sport kamel."},
+ {seller:"SOUKNA",name:"Sac bandoulière",category:"Accessoires",price:179,sizes:"Unique",colors:"Noir, Marron",emoji:"👜",desc:"Sac sghir, pratique l kol nhar."}
+];
+let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
+let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("soukna_products",JSON.stringify(products));localStorage.setItem("soukna_cart",JSON.stringify(cart));}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function show(v){
+  ["shop","sell","cart","brand"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  $("hero").style.display=v==="shop"?"":"none";
+  if(v==="cart")renderCart();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
+function render(){
+  const q=($("search").value||"").toLowerCase(),c=$("cat").value;
+  const list=products.filter(p=>(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
+  $("grid").innerHTML=list.length?list.map((p,i)=>{
+    const idx=products.indexOf(p);
+    const sizes=p.sizes.split(",").map(s=>`<option>${s.trim()}</option>`).join("");
+    const colors=p.colors.split(",").map(s=>`<option>${s.trim()}</option>`).join("");
+    return `<article class="card">
+      <div class="img">${p.photo?`<img src="${p.photo}" alt="">`:(p.emoji||"👕")}</div>
+      <div class="body">
+        <span class="seller">${p.seller}</span>
+        <h3>${p.name}</h3>
+        <p class="muted">${p.desc||""}</p>
+        <div class="price">${p.price} MAD</div>
+        <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
+        <button class="btn" onclick="addToCart(${idx})">Zid l panier</button>
+      </div></article>`;
+  }).join(""):'<p class="muted">Ma kayn walo hna daba — 7at produit dyalek nta lwel!</p>';
+  $("cartCount").textContent=cart.length;
+}
+function addToCart(i){
+  const p=products[i];
+  cart.push({name:p.name,seller:p.seller,price:+p.price,size:$("size-"+i).value,color:$("color-"+i).value});
+  save();render();toast("Tzad l panier ✓");
+}
+function renderCart(){
+  $("cartItems").innerHTML=cart.length?cart.map((it,i)=>`
+    <div class="cart-item"><span><b>${it.name}</b><br><span class="muted">${it.seller} · ${it.size} · ${it.color}</span></span>
+    <span><b>${it.price} MAD</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
+    :'<p class="muted">Panier khawi — zid chi produit men boutique.</p>';
+  const total=cart.reduce((s,it)=>s+it.price,0);
+  $("cartTotal").textContent=cart.length?`Total: ${total} MAD (+ livraison)`:"";
+  $("cartCount").textContent=cart.length;
+}
+function removeItem(i){cart.splice(i,1);save();renderCart();render();}
+$("sellForm").addEventListener("input",e=>{
+  const price=+e.currentTarget.price.value||300;
+  $("commExample").textContent=price;$("commNet").textContent=Math.round(price*0.9);
+});
+$("sellForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  products.unshift({seller:f.get("seller"),name:f.get("name"),category:f.get("category"),price:+f.get("price"),
+    sizes:f.get("sizes")||"Unique",colors:f.get("colors")||"—",photo:f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""});
+  save();e.target.reset();render();show("shop");toast("Produit dyalek t7at w ban f boutique ✓");
+});
+$("orderForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!cart.length){toast("Panier khawi");return;}
+  cart=[];save();renderCart();render();e.target.reset();
+  toast("Commande twaslat! Ghadi ntaslou bik l confirmation ✓");
+});
+render();
+</script>
+</body>
+</html>
