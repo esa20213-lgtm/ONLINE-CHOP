@@ -6,43 +6,52 @@
 <title>EN LIGNE SHOP — Souk dyal kolchi</title>
 <meta name="description" content="EN LIGNE SHOP — bi3 w chri b darija. Marketplace mode: ay wa7ed y7at produit dyalou w ybi3.">
 <style>
-  :root{--green:#0b4f3a;--green2:#0e6b4f;--sand:#f6efe3;--coral:#ff6b4a;--ink:#1c2420;--muted:#6b7670;--card:#fff;--line:#e7ddcb}
+  :root{--violet:#6d28d9;--blue:#2563eb;--pink:#ec4899;--orange:#f97316;--ink:#111827;--muted:#6b7280;--bg:#f8fafc;--card:#fff;--line:#e5e7eb}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sand);color:var(--ink)}
-  header{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:26px;letter-spacing:1px}
-  .logo .mark{width:40px;height:40px;border:3px solid var(--coral);border-radius:20px 20px 6px 6px;display:grid;place-items:center;font-size:22px;color:var(--coral);background:rgba(255,255,255,.06)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(90deg,var(--violet),var(--blue));color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:0 4px 20px rgba(37,99,235,.25)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:.5px}
+  .logo .mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--pink),var(--orange));box-shadow:0 6px 16px rgba(236,72,153,.4)}
   nav{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
-  nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
-  nav button.active{background:var(--coral);border-color:var(--coral)}
-  .hero{padding:44px 20px 30px;text-align:center;background:linear-gradient(180deg,#eef3ec,var(--sand))}
-  .hero h1{font-size:clamp(30px,6vw,52px);color:var(--green);letter-spacing:.5px}
-  .hero p{color:var(--muted);margin:10px auto 20px;max-width:560px;font-size:17px}
-  .cta{background:var(--coral);color:#fff;border:0;padding:14px 28px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(255,107,74,.35)}
-  main{max-width:1100px;margin:0 auto;padding:20px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-  .card .img{height:170px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#e9f2ec,#f6efe3)}
+  nav button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+  nav button.active{background:#fff;color:var(--violet);border-color:#fff}
+  .hero{padding:56px 20px 40px;text-align:center;background:linear-gradient(135deg,#ede9fe,#dbeafe 55%,#fce7f3)}
+  .hero h1{font-size:clamp(32px,6vw,56px);background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#374151;margin:12px auto 22px;max-width:580px;font-size:17px;line-height:1.5}
+  .cta{background:linear-gradient(90deg,var(--pink),var(--orange));color:#fff;border:0;padding:15px 32px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(249,115,22,.4)}
+  .perks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .perks span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+  main{max-width:1150px;margin:0 auto;padding:26px 20px}
+  .section-title{font-size:24px;margin:6px 0 16px}
+  .toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .toolbar input{flex:1;min-width:200px}
+  .toolbar select{max-width:210px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(17,24,39,.05)}
+  .card .img{height:180px;display:grid;place-items:center;font-size:68px;background:linear-gradient(135deg,#ede9fe,#fce7f3)}
+  .card:nth-child(3n) .img{background:linear-gradient(135deg,#dbeafe,#dcfce7)}
+  .card:nth-child(3n+1) .img{background:linear-gradient(135deg,#fef3c7,#fce7f3)}
   .card .img img{width:100%;height:100%;object-fit:cover}
-  .card .body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .seller{font-size:12px;color:var(--green2);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-  .price{font-size:20px;font-weight:900;color:var(--green)}
-  .muted{color:var(--muted);font-size:14px}
-  select,input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  .card .body{padding:16px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .seller{font-size:12px;color:var(--violet);font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+  .price{font-size:21px;font-weight:900;color:var(--pink)}
+  .muted{color:var(--muted);font-size:14px;line-height:1.45}
+  select,input,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+  select:focus,input:focus,textarea:focus{outline:2px solid #c4b5fd;border-color:var(--violet)}
   .row{display:flex;gap:8px}.row>*{flex:1}
-  .btn{background:var(--green);color:#fff;border:0;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:auto}
-  .btn.coral{background:var(--coral)}
-  .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;max-width:640px;margin:0 auto}
-  .panel h2{color:var(--green);margin-bottom:6px}
+  .btn{background:linear-gradient(90deg,var(--violet),var(--blue));color:#fff;border:0;padding:12px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:auto}
+  .btn.coral{background:linear-gradient(90deg,var(--pink),var(--orange))}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;max-width:640px;margin:0 auto;box-shadow:0 6px 20px rgba(17,24,39,.06)}
+  .panel h2{color:var(--violet);margin-bottom:6px}
   .panel form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
   label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
   .hidden{display:none}
   .cart-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .total{font-size:20px;font-weight:900;color:var(--green);text-align:end;margin-top:12px}
+  .total{font-size:20px;font-weight:900;color:var(--pink);text-align:end;margin-top:12px}
   .toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:fit-content;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:20}
   .toast.show{opacity:1}
-  footer{text-align:center;color:var(--muted);padding:30px 20px;font-size:14px}
-  .badge{display:inline-block;background:#e9f2ec;color:var(--green);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+  footer{text-align:center;color:var(--muted);padding:32px 20px;font-size:14px}
+  .badge{display:inline-block;background:#ede9fe;color:var(--violet);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -60,11 +69,13 @@
   <h1>SOUK DYAL KOLCHI.</h1>
   <p>Souk dyal kolchi — bi3 w chri b darija. Ay wa7ed ydkhol, y7at produit dyalou, w ybi3 bla compte wla permission.</p>
   <button class="cta" onclick="show('sell')">7at produit dyalek</button>
+  <div class="perks"><span>🚚 Livraison l Maghrib kamel</span><span>💵 Paiement à la livraison</span><span>🛍️ Bi3 bla compte</span></div>
 </section>
 
 <main>
   <section id="view-shop">
-    <div class="row" style="margin-bottom:16px">
+    <h2 class="section-title">Produits jdad 🔥</h2>
+    <div class="toolbar">
       <input id="search" type="search" placeholder="9alleb 3la produit..." oninput="render()">
       <select id="cat" onchange="render()" style="max-width:200px">
         <option value="">Kolchi</option><option>Hoodies</option><option>Sneakers</option>
@@ -114,10 +125,10 @@
 
   <section id="view-brand" class="hidden">
     <div class="panel" style="text-align:center">
-      <div class="logo" style="justify-content:center;color:var(--green)"><span class="mark">E</span> EN LIGNE SHOP</div>
+      <div class="logo" style="justify-content:center;color:var(--violet)"><span class="mark">E</span> EN LIGNE SHOP</div>
       <p style="margin:14px 0"><b>Souk dyal kolchi — bi3 w chri b darija.</b></p>
       <p class="muted">EN LIGNE SHOP hiya souk dyalna: machi boutique dyal wa7ed, souk dyal nas kamlin. Ay wa7ed ydkhol ybi3, w ay wa7ed ychri.</p>
-      <p style="margin-top:14px"><span class="badge">Vert profond</span> <span class="badge">Sable</span> <span class="badge">Corail</span></p>
+      <p style="margin-top:14px"><span class="badge">Violet</span> <span class="badge">Bleu</span> <span class="badge">Rose</span> <span class="badge">Orange</span></p>
     </div>
   </section>
 </main>
