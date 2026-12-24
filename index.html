@@ -263,7 +263,7 @@ async function loadShared(){
     const r=await fetch(SB_URL+"/rest/v1/products?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
     if(!r.ok)return;
     const rows=await r.json();
-    const remote=rows.map(x=>({seller:x.seller||"بائع",audience:x.audience||"رجال",name:x.name,category:x.category||"هوديز",price:+x.price,sizes:x.sizes||"مقاس واحد",colors:x.colors||"—",photo:x.photo||"",emoji:x.emoji||"👕",desc:x.description||""}));
+    const remote=rows.map(x=>({id:x.id,seller:x.seller||"بائع",audience:x.audience||"رجال",name:x.name,category:x.category||"هوديز",price:+x.price,sizes:x.sizes||"مقاس واحد",colors:x.colors||"—",photo:x.photo||"",emoji:x.emoji||"👕",desc:x.description||""}));
     const seen=new Set(remote.map(x=>x.seller+"|"+x.name));
     products=[...remote,...products.filter(x=>!seen.has(x.seller+"|"+x.name))];
     render();
@@ -339,7 +339,21 @@ function renderDash(){
   const total=mine.reduce((a,p)=>a+ +p.price,0);
   box.innerHTML=`<p><b>${mine.length}</b> منتج · مجموع الأثمنة: <b>${total} درهم</b></p>
   <p class="muted">عمولة المنصة 10٪: ${Math.round(total*0.1)} درهم · يصلك: <b>${Math.round(total*0.9)} درهم</b></p>`+
-  mine.map(p=>`<div class="cart-item"><span>${p.emoji||"👕"} <b>${p.name}</b><br><span class="muted">${p.category} · ${p.audience||""}</span></span><b>${p.price} درهم</b></div>`).join("");
+  mine.map(p=>{const idx=products.indexOf(p);return `<div class="cart-item"><span>${p.emoji||"👕"} <b>${p.name}</b><br><span class="muted">${p.category} · ${p.audience||""}</span></span><span><b>${p.price} درهم</b><br><button onclick="editProduct(${idx})" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer">تعديل</button> <button onclick="deleteProduct(${idx})" style="border:1px solid #dc2626;color:#dc2626;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer">حذف</button></span></div>`;}).join("");
+}
+async function editProduct(i){
+  const p=products[i];
+  const name=prompt("اسم المنتج",p.name);if(name===null)return;
+  const price=prompt("الثمن (درهم)",p.price);if(price===null)return;
+  p.name=name;p.price=+price||p.price;
+  if(p.id){try{await fetch(SB_URL+"/rest/v1/products?id=eq."+p.id,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({name:p.name,price:p.price})});}catch(e){}}
+  save();render();renderDash();toast("تم تعديل المنتج ✓");
+}
+async function deleteProduct(i){
+  const p=products[i];
+  if(!confirm("حذف "+p.name+"؟"))return;
+  if(p.id){try{await fetch(SB_URL+"/rest/v1/products?id=eq."+p.id,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});}catch(e){}}
+  products.splice(i,1);save();render();renderDash();toast("تم حذف المنتج ✓");
 }
 function addToCart(i){
   const p=products[i];
