@@ -144,6 +144,7 @@
   </section>
 </main>
 
+<a href="https://wa.me/212684657467?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%86%D8%AA%D8%AC" target="_blank" style="position:fixed;bottom:20px;inset-inline-start:20px;background:#25d366;color:#fff;padding:13px 20px;border-radius:999px;font-weight:800;text-decoration:none;box-shadow:0 8px 22px rgba(37,211,102,.45);z-index:20">💬 واتساب</a>
 <footer>EN LIGNE SHOP · سوق الجميع</footer>
 <div class="toast" id="toast"></div>
 
@@ -222,6 +223,11 @@ $("sellForm").addEventListener("submit",e=>{
 $("orderForm").addEventListener("submit",e=>{
   e.preventDefault();
   if(!cart.length){toast("السلة فارغة");return;}
+  const f=new FormData(e.target);
+  const lines=cart.map(it=>"- "+it.name+" ("+it.size+"/"+it.color+") "+it.price+" درهم").join("\n");
+  const total=cart.reduce((a,it)=>a+it.price,0);
+  const msg="طلب جديد من EN LIGNE SHOP\n"+lines+"\nالمجموع: "+total+" درهم\nالاسم: "+f.get("name")+"\nالهاتف: "+f.get("phone")+"\nالعنوان: "+f.get("address");
+  window.open("https://wa.me/212684657467?text="+encodeURIComponent(msg),"_blank");
   cart=[];save();renderCart();render();e.target.reset();
   toast("تم استلام طلبك! سنتصل بك للتأكيد ✓");
 });
