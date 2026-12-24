@@ -81,6 +81,7 @@
       <button class="badge aud" data-aud="رجال" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">رجال</button>
       <button class="badge aud" data-aud="نساء" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">نساء</button>
       <button class="badge aud" data-aud="أطفال" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">أطفال</button>
+      <button class="badge aud" data-aud="fav" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">المفضلة ❤️</button>
     </div>
     <div class="toolbar">
       <input id="search" type="search" placeholder="ابحث عن منتج..." oninput="render()">
@@ -167,6 +168,7 @@ const STARTERS=[
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
 let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
+let favs=JSON.parse(localStorage.getItem("soukna_favs")||"[]");
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("soukna_products",JSON.stringify(products));localStorage.setItem("soukna_cart",JSON.stringify(cart));}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
@@ -180,7 +182,7 @@ function show(v){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
 function render(){
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
-  let list=products.filter(p=>(!window.aud||p.audience===window.aud)&&(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
+  let list=products.filter(p=>(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
   const so=$("sort")?$("sort").value:"";if(so==="asc")list=[...list].sort((a,b)=>a.price-b.price);if(so==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
@@ -189,7 +191,7 @@ function render(){
     return `<article class="card">
       <div class="img">${p.photo?`<img src="${p.photo}" alt="">`:(p.emoji||"👕")}</div>
       <div class="body">
-        <span class="seller">${p.seller}</span>
+        <span class="seller">${p.seller}</span><button onclick="toggleFav(${idx})" style="border:0;background:none;font-size:20px;cursor:pointer;align-self:flex-start">${favs.includes(p.name)?"❤️":"🤍"}</button>
         <h3>${p.name}</h3>
         <p class="muted">${p.desc||""}</p>
         <div class="price">${p.price} درهم</div>
@@ -200,6 +202,7 @@ function render(){
   $("cartCount").textContent=cart.length;
 }
 function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud").forEach(b=>{b.style.background=b===btn?"#111":"#f3f4f6";b.style.color=b===btn?"#fff":"#111";});render();}
+function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,size:$("size-"+i).value,color:$("color-"+i).value});
