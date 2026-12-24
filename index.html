@@ -183,6 +183,16 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <h2>سلتك</h2>
       <div id="cartItems"></div>
       <div class="row" style="margin-top:14px"><input id="coupon" placeholder="كود التخفيض"><button class="btn" style="flex:0 0 110px;margin:0" onclick="applyCoupon()">تطبيق</button></div>
+      <label style="display:block;margin-top:14px">مدينة التوصيل
+        <select id="city" onchange="renderCart()">
+          <option value="20">الدار البيضاء — 20 درهم</option>
+          <option value="25">الرباط — 25 درهم</option>
+          <option value="30">مراكش — 30 درهم</option>
+          <option value="30">فاس — 30 درهم</option>
+          <option value="35">أكادير — 35 درهم</option>
+          <option value="35">طنجة — 35 درهم</option>
+          <option value="40">مدينة أخرى — 40 درهم</option>
+        </select></label>
       <div class="total" id="cartTotal"></div>
       <form id="orderForm">
         <label>الاسم<input required name="name" placeholder="اسمك الكامل"></label>
@@ -581,7 +591,8 @@ function renderCart(){
     <span><button onclick="chgQty(${i},-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">−</button> <b>${it.qty||1}</b> <button onclick="chgQty(${i},1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">+</button> <b>${it.price*(it.qty||1)} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
     :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
   const total=cart.reduce((s,it)=>s+it.price*(it.qty||1),0);
-  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم${discount?` — تخفيض: -${Math.round(total*discount)} درهم`:""}<br><span class="muted" style="font-size:15px">التوصيل: ${total>=500?"مجاني 🎉":"25 درهم"} — المجموع الكلي: ${Math.round(total*(1-discount))+(total>=500?0:25)} درهم</span>`:"";
+  const fee=total>=500?0:+((document.getElementById("city")||{}).value||25);
+  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم${discount?` — تخفيض: -${Math.round(total*discount)} درهم`:""}<br><span class="muted" style="font-size:15px">التوصيل: ${fee===0?"مجاني 🎉":fee+" درهم"} — المجموع الكلي: ${Math.round(total*(1-discount))+fee} درهم</span>`:"";
   $("cartCount").textContent=cart.length;
 }
 let discount=0;
