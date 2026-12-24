@@ -136,6 +136,15 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
         <button class="btn coral" type="submit">اعرض المنتج</button>
       </form>
     </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>لوحة تحكم البائع</h2>
+      <p class="muted">اكتب اسم متجرك لترى منتجاتك وأرباحك المتوقعة.</p>
+      <div class="row" style="margin-top:12px">
+        <input id="dashSeller" placeholder="اسم متجرك">
+        <button class="btn" style="flex:0 0 120px;margin:0" onclick="renderDash()">عرض</button>
+      </div>
+      <div id="dashResult" style="margin-top:14px"></div>
+    </div>
   </section>
 
   <section id="view-cart" class="hidden">
@@ -289,6 +298,17 @@ function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_rati
 function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
 function shareP(i){const p=products[i];const t=p.name+" — "+p.price+" درهم في EN LIGNE SHOP";if(navigator.share)navigator.share({title:p.name,text:t,url:location.href});else{navigator.clipboard&&navigator.clipboard.writeText(t+" "+location.href);toast("تم نسخ رابط المنتج ✓");}}
 function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("البحث بالصوت غير مدعوم في هذا المتصفح");return;}const r=new SR();r.lang="ar-MA";r.onresult=e=>{$("search").value=e.results[0][0].transcript;render();};r.start();toast("تحدث الآن 🎤");}
+function renderDash(){
+  const name=document.getElementById("dashSeller").value.trim();
+  const box=document.getElementById("dashResult");
+  if(!name){box.innerHTML="";return;}
+  const mine=products.filter(p=>(p.seller||"").trim()===name);
+  if(!mine.length){box.innerHTML='<p class="muted">لا توجد منتجات بهذا الاسم بعد.</p>';return;}
+  const total=mine.reduce((a,p)=>a+ +p.price,0);
+  box.innerHTML=`<p><b>${mine.length}</b> منتج · مجموع الأثمنة: <b>${total} درهم</b></p>
+  <p class="muted">عمولة المنصة 10٪: ${Math.round(total*0.1)} درهم · يصلك: <b>${Math.round(total*0.9)} درهم</b></p>`+
+  mine.map(p=>`<div class="cart-item"><span>${p.emoji||"👕"} <b>${p.name}</b><br><span class="muted">${p.category} · ${p.audience||""}</span></span><b>${p.price} درهم</b></div>`).join("");
+}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
