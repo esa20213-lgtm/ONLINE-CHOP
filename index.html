@@ -413,7 +413,14 @@ async function loadStats(){
         ordersHtml=`<p>الطلبات: <b>${rows.length}</b> · المداخيل: <b>${rev} درهم</b> · عمولتك 10٪: <b>${Math.round(rev*0.1)} درهم</b></p>`;}
     }catch(e){}
   }
-  box.innerHTML=`<p>المنتجات: <b>${products.length}</b> · البائعون: <b>${sellers}</b></p>`+ordersHtml;
+  let visitsHtml="";
+  try{
+    const vr=await fetch(SB_URL+"/rest/v1/visits?select=created_at",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    if(vr.ok){const vrows=await vr.json();const today=new Date().toISOString().slice(0,10);
+      const todayCount=vrows.filter(v=>(v.created_at||"").startsWith(today)).length;
+      visitsHtml=`<p>الزوار: <b>${vrows.length}</b> · اليوم: <b>${todayCount}</b></p>`;}
+  }catch(e){}
+  box.innerHTML=`<p>المنتجات: <b>${products.length}</b> · البائعون: <b>${sellers}</b></p>`+visitsHtml+ordersHtml;
 }
 function openProduct(i){
   const p=products[i];
@@ -602,6 +609,9 @@ $("orderForm").addEventListener("submit",async e=>{
   toast("تم استلام طلبك! رقم الطلب: "+orderCode+" ✓");
 });
 render();loadShared();authState();
+if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
+  fetch(SB_URL+"/rest/v1/visits",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({page:location.pathname})}).catch(()=>{});
+}
 
 const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","رجال":"Hommes","نساء":"Femmes","أطفال":"Enfants","القسم":"Section","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
 const EN={"المتجر":"Shop","بيع":"Sell","العلامة":"Brand","سوق الجميع.":"EVERYONE'S MARKET.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Come in, list your product, and sell with no account or permission.","اعرض منتجك":"List your product","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Delivery all over Morocco","💵 الدفع عند الاستلام":"💵 Cash on delivery","🛍️ البيع دون حساب":"🛍️ Sell without an account","منتجات جديدة":"New products","الكل":"All","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pants","سترات":"Jackets","فساتين":"Dresses","إكسسوارات":"Accessories","اسم متجرك":"Your shop name","اسم المنتج":"Product name","الفئة":"Category","الثمن (درهم)":"Price (MAD)","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","اعرض المنتج":"Publish product","سلتك":"Your cart","الاسم":"Name","الهاتف":"Phone","العنوان / المدينة":"Address / city","اطلب الآن":"Order now","رجال":"Men","نساء":"Women","أطفال":"Kids","القسم":"Section","أسود":"Black","أبيض":"White","رمادي":"Grey"};
