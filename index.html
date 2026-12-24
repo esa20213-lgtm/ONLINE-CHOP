@@ -163,6 +163,7 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <h2>الطلبات</h2>
       <p class="muted">سجّل دخولك بحساب البائع أعلاه لترى الطلبات.</p>
       <button class="btn" onclick="loadOrders()">عرض الطلبات</button>
+      <button class="btn" style="background:#fff;color:#111;border:1.5px solid #111" onclick="enableNotifications()">🔔 تفعيل إشعارات الطلبات الجديدة</button>
       <div id="ordersResult" style="margin-top:14px"></div>
     </div>
     <div class="panel" style="margin-top:18px">
@@ -480,6 +481,28 @@ async function setOrderStatus(id,status){
   try{await fetch(SB_URL+"/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({status})});}catch(e){}
   loadOrders();toast("تم تحديث حالة الطلب ✓");
 }
+let lastOrderCount=null;
+async function enableNotifications(){
+  if(!("Notification" in window)){toast("المتصفح لا يدعم الإشعارات");return;}
+  const perm=await Notification.requestPermission();
+  toast(perm==="granted"?"تم تفعيل الإشعارات 🔔":"لم يتم تفعيل الإشعارات");
+  checkNewOrders();
+}
+async function checkNewOrders(){
+  const token=localStorage.getItem("sb_token");if(!token)return;
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/orders?select=id",{headers:{apikey:SB_KEY,Authorization:"Bearer "+token}});
+    if(!r.ok)return;
+    const rows=await r.json();
+    if(lastOrderCount!==null&&rows.length>lastOrderCount){
+      toast("طلب جديد وصل! 🔔");
+      if("Notification" in window&&Notification.permission==="granted")new Notification("EN LIGNE SHOP",{body:"طلب جديد وصل!"});
+      loadOrders();
+    }
+    lastOrderCount=rows.length;
+  }catch(e){}
+}
+setInterval(checkNewOrders,60000);
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
