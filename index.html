@@ -339,7 +339,7 @@ function render(){
     return `<article class="card">
       <div class="img" style="cursor:pointer" onclick="openProduct(${idx})">${p.photo?`<img src="${p.photo}" alt="">`:(p.emoji||"👕")}</div>
       <div class="body">
-        <span class="seller">${p.seller}</span><button onclick="toggleFav(${idx})" style="border:0;background:none;font-size:20px;cursor:pointer;align-self:flex-start">${favs.includes(p.name)?"❤️":"🤍"}</button>
+        <span class="seller" style="cursor:pointer;text-decoration:underline" onclick="openSeller('${p.seller.replace(/'/g,"")}')">${p.seller}</span><button onclick="toggleFav(${idx})" style="border:0;background:none;font-size:20px;cursor:pointer;align-self:flex-start">${favs.includes(p.name)?"❤️":"🤍"}</button>
         <h3 style="cursor:pointer" onclick="openProduct(${idx})">${p.name}</h3>
         <p class="muted">${p.desc||""}</p>
         <div>${[1,2,3,4,5].map(n=>`<span onclick="rate(${idx},${n})" style="cursor:pointer;font-size:18px;color:${n<=(ratings[p.name]||4)?"#f59e0b":"#d1d5db"}">★</span>`).join("")} <span class="muted">${(ratings[p.name]||4)}.0</span></div>
@@ -526,6 +526,31 @@ async function replyMessage(id){
   const reply=prompt("اكتب ردك على الزبون");if(!reply)return;
   try{await fetch(SB_URL+"/rest/v1/messages?id=eq."+id,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({reply})});}catch(e){}
   loadMessages();toast("تم إرسال الرد ✓");
+}
+function openSeller(name){
+  const mine=products.map((q,j)=>({q,j})).filter(x=>x.q.seller===name);
+  const following=JSON.parse(localStorage.getItem("following")||"[]");
+  document.getElementById("modalBody").innerHTML=`
+    <div style="padding:22px">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div><h2 style="margin:0">🏪 ${name}</h2><p class="muted">${mine.length} منتج في المتجر</p></div>
+        <button onclick="closeProduct()" style="border:0;background:#111;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px">×</button>
+      </div>
+      <button class="btn" onclick="followSeller('${name.replace(/'/g,"")}')">${following.includes(name)?"✓ كتتبع هاد البائع":"➕ تتبع البائع"}</button>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px">
+      ${mine.map(x=>`<div style="cursor:pointer;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden" onclick="openProduct(${x.j})">
+        ${x.q.photo?`<img src="${x.q.photo}" style="width:100%;height:120px;object-fit:cover">`:`<div style="font-size:46px;text-align:center;padding:24px;background:#f3f4f6">${x.q.emoji||"👕"}</div>`}
+        <div style="padding:10px"><b>${x.q.name}</b><br><span class="muted">${x.q.price} درهم</span></div></div>`).join("")}
+      </div>
+    </div>`;
+  document.getElementById("productModal").style.display="block";
+}
+function followSeller(name){
+  let following=JSON.parse(localStorage.getItem("following")||"[]");
+  if(following.includes(name)){following=following.filter(x=>x!==name);toast("حيّدتي التتبع");}
+  else{following.push(name);toast("ولّيتي كتتبع "+name+" ✓");}
+  localStorage.setItem("following",JSON.stringify(following));
+  openSeller(name);
 }
 function closeProduct(){document.getElementById("productModal").style.display="none";}
 document.getElementById("productModal").addEventListener("click",e=>{if(e.target.id==="productModal")closeProduct();});
