@@ -222,7 +222,7 @@ function renderCart(){
     <span><b>${it.price} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
     :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
   const total=cart.reduce((s,it)=>s+it.price,0);
-  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم<br><span class="muted" style="font-size:15px">التوصيل: ${total>=500?"مجاني 🎉":"30 درهم"} — المجموع الكلي: ${total+(total>=500?0:30)} درهم</span>`:"";
+  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم<br><span class="muted" style="font-size:15px">التوصيل: ${total>=500?"مجاني 🎉":"25 درهم"} — المجموع الكلي: ${total+(total>=500?0:25)} درهم</span>`:"";
   $("cartCount").textContent=cart.length;
 }
 function removeItem(i){cart.splice(i,1);save();renderCart();render();}
