@@ -128,7 +128,9 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
           <label>المقاسات<input name="sizes" placeholder="S, M, L, XL" value="S, M, L, XL"></label>
           <label>الألوان<input name="colors" placeholder="أسود، أبيض" value="أسود، أبيض"></label>
         </div>
-        <label>الصورة (رابط الصورة، اختياري)<input name="photo" type="url" placeholder="https://..."></label>
+        <label>صورة المنتج من الهاتف 📷<input name="photofile" type="file" accept="image/*" onchange="previewPhoto(this)"></label>
+        <img id="photoPreview" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:14px">
+        <label>أو رابط الصورة (اختياري)<input name="photo" type="url" placeholder="https://..."></label>
         <label>الوصف<textarea name="desc" rows="3" placeholder="صف منتجك..."></textarea></label>
         <p class="muted">عمولة EN LIGNE SHOP: 10٪ على كل عملية بيع. مثال: منتج بسعر <b id="commExample">300</b> درهم ← يصلك <b id="commNet">270</b> درهم.</p>
         <button class="btn coral" type="submit">اعرض المنتج</button>
@@ -219,6 +221,21 @@ let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTE
 STARTERS.forEach(st=>{if(!products.some(p=>p.name===st.name))products.push(st);});
 const SB_URL="https://glratciksgcxkftvxgji.supabase.co";
 const SB_KEY="sb_publishable_SjShTe8zVgY8M4ZxjiQviQ_NJyvJ-BF";
+let uploadedPhoto="";
+function previewPhoto(input){
+  const file=input.files[0];if(!file)return;
+  const img=new Image();
+  img.onload=()=>{
+    const scale=Math.min(1,800/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    uploadedPhoto=c.toDataURL("image/jpeg",0.72);
+    const pv=document.getElementById("photoPreview");pv.src=uploadedPhoto;pv.style.display="block";
+    URL.revokeObjectURL(img.src);
+  };
+  img.src=URL.createObjectURL(file);
+}
 async function loadShared(){
   try{
     const r=await fetch(SB_URL+"/rest/v1/products?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
@@ -298,7 +315,7 @@ $("sellForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=new FormData(e.target);
   const prod={seller:f.get("seller"),name:f.get("name"),category:f.get("category"),audience:f.get("audience"),price:+f.get("price"),
-    sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""};
+    sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:uploadedPhoto||f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""};
   let shared=false;
   try{
     const r=await fetch(SB_URL+"/rest/v1/products",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -306,7 +323,7 @@ $("sellForm").addEventListener("submit",async e=>{
     shared=r.ok;
   }catch(err){}
   products.unshift(prod);
-  save();e.target.reset();render();show("shop");
+  save();e.target.reset();uploadedPhoto="";document.getElementById("photoPreview").style.display="none";render();show("shop");
   toast(shared?"تم نشر منتجك وظهر للجميع ✓":"تم نشر منتجك في هذا الجهاز");
   if(shared)loadShared();
 });
