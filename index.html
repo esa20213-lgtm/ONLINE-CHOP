@@ -126,6 +126,19 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <span><button onclick="openCompare()" style="background:#fff;color:#111;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">قارن الآن</button>
       <button onclick="clearCompare()" style="background:none;color:#fff;border:1px solid #fff;border-radius:999px;padding:9px 14px;cursor:pointer">مسح</button></span>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+      <b>المقاس:</b>
+      <button class="badge sizef active" data-size="" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px;background:#111;color:#fff">الكل</button>
+      <button class="badge sizef" data-size="S" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">S</button>
+      <button class="badge sizef" data-size="M" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">M</button>
+      <button class="badge sizef" data-size="L" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">L</button>
+      <button class="badge sizef" data-size="XL" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">XL</button>
+      <button class="badge sizef" data-size="40" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">40</button>
+      <button class="badge sizef" data-size="41" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">41</button>
+      <button class="badge sizef" data-size="42" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">42</button>
+      <button class="badge sizef" data-size="43" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">43</button>
+      <button class="badge sizef" data-size="44" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">44</button>
+    </div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px">
       <b>الثمن:</b>
       <input id="priceMin" type="number" min="0" placeholder="من" style="width:90px" oninput="render()">
@@ -365,7 +378,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.
 function render(){renderStoriesDeals();
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
   const pMin=+((document.getElementById("priceMin")||{}).value||0),pMax=+((document.getElementById("priceMax")||{}).value||100000);
-  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
+  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.sizeFilter||p.sizes.split(",").map(x=>x.trim()).includes(window.sizeFilter))&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
   const so=$("sort")?$("sort").value:"";if(so==="asc")list=[...list].sort((a,b)=>a.price-b.price);if(so==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
@@ -387,6 +400,11 @@ function render(){renderStoriesDeals();
       </div></article>`;
   }).join(""):'<p class="muted">لا يوجد شيء هنا بعد — كن أول من يعرض منتجه!</p>';
   $("cartCount").textContent=cart.length;
+}
+function setSize(btn){
+  window.sizeFilter=btn.dataset.size;
+  document.querySelectorAll(".sizef").forEach(b=>{b.style.background=b===btn?"#111":"";b.style.color=b===btn?"#fff":"";});
+  render();
 }
 function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud").forEach(b=>{b.style.background=b===btn?"#111":"#f3f4f6";b.style.color=b===btn?"#fff":"#111";});render();}
 function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_ratings",JSON.stringify(ratings));render();toast("شكراً على تقييمك ⭐");}
