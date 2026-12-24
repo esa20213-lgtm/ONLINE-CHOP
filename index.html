@@ -63,6 +63,7 @@
     <button data-view="cart">السلة (<span id="cartCount">0</span>)</button>
     <button data-view="brand">العلامة</button>
   </nav>
+  <select id="lang" onchange="setLang(this.value)" style="width:auto;background:#fff;color:#111;font-weight:700"><option value="ar">العربية</option><option value="fr">Français</option></select>
 </header>
 
 <section class="hero" id="hero">
@@ -213,6 +214,21 @@ $("orderForm").addEventListener("submit",e=>{
   toast("تم استلام طلبك! سنتصل بك للتأكيد ✓");
 });
 render();
+
+const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
+const AR={};Object.entries(FR).forEach(([a,f])=>AR[f]=a);
+function setLang(l){
+  localStorage.setItem("lang",l);
+  document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  const dict=l==="fr"?FR:AR;
+  document.querySelectorAll("body *").forEach(el=>{
+    el.childNodes.forEach(n=>{if(n.nodeType===3){const t=n.textContent.trim();if(dict[t])n.textContent=n.textContent.replace(t,dict[t]);}});
+  });
+  $("search").placeholder=l==="fr"?"Chercher un produit...":"ابحث عن منتج...";
+}
+const savedLang=localStorage.getItem("lang")||"ar";
+document.getElementById("lang").value=savedLang;
+if(savedLang==="fr")setLang("fr");
 </script>
 </body>
 </html>
