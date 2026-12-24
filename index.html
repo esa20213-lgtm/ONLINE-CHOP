@@ -712,7 +712,7 @@ function renderCart(){
     <div class="cart-item"><span><b>${it.name}</b><br><span class="muted">${it.seller} · ${it.size} · ${it.color}</span></span>
     <span><button onclick="chgQty(${i},-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">−</button> <b>${it.qty||1}</b> <button onclick="chgQty(${i},1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">+</button> <b>${it.price*(it.qty||1)} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
     :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
-  const total=cart.reduce((s,it)=>s+it.price*(it.qty||1),0);
+  const total=cart.reduce((s,it)=>s+(((it.qty||1)>=(it.wholesaleMin||10)&&it.wholesale)?it.wholesale:it.price)*(it.qty||1),0);
   const fee=total>=500?0:+((document.getElementById("city")||{}).value||25);
   $("pointsInfo").textContent="نقاط الولاء ديالك: "+getPoints()+" نقطة 🎁 (كل 10 درهم شراء = نقطة)";
   $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم${discount?` — تخفيض: -${Math.round(total*discount)} درهم`:""}<br><span class="muted" style="font-size:15px">التوصيل: ${fee===0?"مجاني 🎉":fee+" درهم"} — المجموع الكلي: ${Math.max(0,Math.round(total*(1-discount))+fee-pointsDiscount)} درهم${pointsDiscount?" (تخفيض النقاط: -20 درهم)":""}</span>`:"";
