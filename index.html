@@ -173,6 +173,7 @@ const STARTERS=[
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
 let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
+let ratings=JSON.parse(localStorage.getItem("soukna_ratings")||"{}");
 let favs=JSON.parse(localStorage.getItem("soukna_favs")||"[]");
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("soukna_products",JSON.stringify(products));localStorage.setItem("soukna_cart",JSON.stringify(cart));}
@@ -199,6 +200,7 @@ function render(){
         <span class="seller">${p.seller}</span><button onclick="toggleFav(${idx})" style="border:0;background:none;font-size:20px;cursor:pointer;align-self:flex-start">${favs.includes(p.name)?"❤️":"🤍"}</button>
         <h3>${p.name}</h3>
         <p class="muted">${p.desc||""}</p>
+        <div>${[1,2,3,4,5].map(n=>`<span onclick="rate(${idx},${n})" style="cursor:pointer;font-size:18px;color:${n<=(ratings[p.name]||4)?"#f59e0b":"#d1d5db"}">★</span>`).join("")} <span class="muted">${(ratings[p.name]||4)}.0</span></div>
         <div class="price">${p.price} درهم ${p.old?`<span style="color:#9ca3af;text-decoration:line-through;font-size:15px">${p.old} درهم</span> <span class="badge" style="background:#111;color:#fff">-${Math.round((1-p.price/p.old)*100)}٪</span>`:""}</div>
         <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
         <button class="btn" onclick="addToCart(${idx})">أضف إلى السلة</button>
@@ -207,6 +209,7 @@ function render(){
   $("cartCount").textContent=cart.length;
 }
 function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud").forEach(b=>{b.style.background=b===btn?"#111":"#f3f4f6";b.style.color=b===btn?"#fff":"#111";});render();}
+function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_ratings",JSON.stringify(ratings));render();toast("شكراً على تقييمك ⭐");}
 function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
 function addToCart(i){
   const p=products[i];
