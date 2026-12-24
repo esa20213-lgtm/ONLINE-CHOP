@@ -215,18 +215,19 @@ function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter
 function shareP(i){const p=products[i];const t=p.name+" — "+p.price+" درهم في EN LIGNE SHOP";if(navigator.share)navigator.share({title:p.name,text:t,url:location.href});else{navigator.clipboard&&navigator.clipboard.writeText(t+" "+location.href);toast("تم نسخ رابط المنتج ✓");}}
 function addToCart(i){
   const p=products[i];
-  cart.push({name:p.name,seller:p.seller,price:+p.price,size:$("size-"+i).value,color:$("color-"+i).value});
+  cart.push({name:p.name,seller:p.seller,price:+p.price,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
   save();render();toast("أُضيف إلى السلة ✓");
 }
 function renderCart(){
   $("cartItems").innerHTML=cart.length?cart.map((it,i)=>`
     <div class="cart-item"><span><b>${it.name}</b><br><span class="muted">${it.seller} · ${it.size} · ${it.color}</span></span>
-    <span><b>${it.price} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
+    <span><button onclick="chgQty(${i},-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">−</button> <b>${it.qty||1}</b> <button onclick="chgQty(${i},1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">+</button> <b>${it.price*(it.qty||1)} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
     :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
-  const total=cart.reduce((s,it)=>s+it.price,0);
+  const total=cart.reduce((s,it)=>s+it.price*(it.qty||1),0);
   $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم<br><span class="muted" style="font-size:15px">التوصيل: ${total>=500?"مجاني 🎉":"25 درهم"} — المجموع الكلي: ${total+(total>=500?0:25)} درهم</span>`:"";
   $("cartCount").textContent=cart.length;
 }
+function chgQty(i,d){cart[i].qty=Math.max(1,(cart[i].qty||1)+d);save();renderCart();}
 function removeItem(i){cart.splice(i,1);save();renderCart();render();}
 $("sellForm").addEventListener("input",e=>{
   const price=+e.currentTarget.price.value||300;
@@ -243,8 +244,8 @@ $("orderForm").addEventListener("submit",e=>{
   e.preventDefault();
   if(!cart.length){toast("السلة فارغة");return;}
   const f=new FormData(e.target);
-  const lines=cart.map(it=>"- "+it.name+" ("+it.size+"/"+it.color+") "+it.price+" درهم").join("\n");
-  const total=cart.reduce((a,it)=>a+it.price,0);
+  const lines=cart.map(it=>"- "+it.name+" x"+(it.qty||1)+" ("+it.size+"/"+it.color+") "+(it.price*(it.qty||1))+" درهم").join("\n");
+  const total=cart.reduce((a,it)=>a+it.price*(it.qty||1),0);
   const msg="طلب جديد من EN LIGNE SHOP\n"+lines+"\nالمجموع: "+total+" درهم\nالاسم: "+f.get("name")+"\nالهاتف: "+f.get("phone")+"\nالعنوان: "+f.get("address");
   window.open("https://wa.me/212684657467?text="+encodeURIComponent(msg),"_blank");
   cart=[];save();renderCart();render();e.target.reset();
