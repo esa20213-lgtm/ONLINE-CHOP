@@ -383,6 +383,7 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
 <div class="toast" id="toast"></div>
 
 <script>
+let curLang=localStorage.getItem("lang")||"ar";
 const STARTERS=[
  {seller:"EN LIGNE SHOP",audience:"رجال",name:"هودي واسع",category:"هوديز",price:299,old:399,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",photo:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80&auto=format&fit=crop",desc:"هودي ثقيل بقصّة واسعة."},
  {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,old:599,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",photo:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
@@ -972,7 +973,6 @@ Object.assign(FR,{
 "أقل كمية للجملة":"Quantité min. gros","منتج مموّل ⭐ (50 درهم/أسبوع عبر واتساب)":"Produit sponsorisé ⭐ (50 MAD/semaine via WhatsApp)"
 });
 const DICTS={fr:FR,en:EN,es:ES};
-let curLang="ar";
 function setLang(l){
   localStorage.setItem("lang",l);
   document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
@@ -987,7 +987,7 @@ function setLang(l){
 }
 const savedLang=localStorage.getItem("lang")||"ar";
 document.getElementById("lang").value=savedLang;
-if(savedLang!=="ar")setLang(savedLang);
+if(savedLang!=="ar"){setLang(savedLang);setTimeout(()=>setLang(savedLang),600);setTimeout(()=>setLang(savedLang),1800);}
 </script>
 <script>
 let deferredInstall=null;
