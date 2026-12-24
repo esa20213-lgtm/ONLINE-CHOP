@@ -123,14 +123,12 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
 
 <main>
   <section id="view-shop">
-    <div style="background:#111;color:#fff;text-align:center;padding:12px;border-radius:14px;font-weight:800;margin-bottom:18px">🔥 تخفيضات: حتى ‎-33٪ على منتجات مختارة <button onclick="enableDiscountNotifications()" style="background:#fff;color:#111;border:0;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;margin-inline-start:10px">🔔 أعلمني بالتخفيضات</button></div>
     <div id="stories" style="display:flex;gap:14px;overflow:auto;padding:4px 2px 14px"></div>
     <div style="background:#fff;border:2px solid #111;border-radius:16px;padding:14px;margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <b style="font-size:19px">⚡ عروض اليوم</b><span class="muted">ينتهي بعد <b id="dealTimer">--:--:--</b></span>
       </div>
-      <div id="deals" style="display:flex;gap:12px;overflow:auto;margin-top:12px"></div>
-    </div>
+      </div>
     <h2 class="section-title">منتجات جديدة</h2>
     <div class="perks" style="justify-content:flex-start;margin:0 0 16px">
       <button class="badge aud active" data-aud="" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px;background:#111;color:#fff">الكل</button>
@@ -476,7 +474,7 @@ function render(){renderStoriesDeals();renderExtras();if(typeof curLang!=="undef
         <p class="muted">${p.desc||""}</p>
         <div>${[1,2,3,4,5].map(n=>`<span onclick="rate(${idx},${n})" style="cursor:pointer;font-size:18px;color:${n<=(ratings[p.name]||4)?"#f59e0b":"#d1d5db"}">★</span>`).join("")} <span class="muted">${(ratings[p.name]||4)}.0</span></div>
         ${p.wholesale?`<p class="muted">📦 الجملة: ${p.wholesale} درهم من ${p.wholesaleMin||10} قطع</p>`:""}<p class="muted">${(p.stock==null?10:p.stock)<=0?"نفد المخزون ❌":"باقي "+(p.stock==null?10:p.stock)+" في المخزون"}</p>
-        <div class="price">${p.price} درهم ${p.old?`<span style="color:#9ca3af;text-decoration:line-through;font-size:15px">${p.old} درهم</span> <span class="badge" style="background:#111;color:#fff">-${Math.round((1-p.price/p.old)*100)}٪</span>`:""}</div>
+        <div class="price">${p.price} درهم</div>
         <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
         <button class="btn" ${(p.stock==null?10:p.stock)<=0?"disabled style=\"opacity:.45\"":""} onclick="addToCart(${idx})">${(p.stock==null?10:p.stock)<=0?"نفد المخزون":"أضف إلى السلة"}</button>
         <button class="btn" style="background:#fff;color:#111;border:1.5px solid #111;margin-top:8px" onclick="shareP(${idx})">مشاركة المنتج</button>
