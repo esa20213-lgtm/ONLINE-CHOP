@@ -204,6 +204,7 @@ function render(){
         <div class="price">${p.price} درهم ${p.old?`<span style="color:#9ca3af;text-decoration:line-through;font-size:15px">${p.old} درهم</span> <span class="badge" style="background:#111;color:#fff">-${Math.round((1-p.price/p.old)*100)}٪</span>`:""}</div>
         <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
         <button class="btn" onclick="addToCart(${idx})">أضف إلى السلة</button>
+        <button class="btn" style="background:#fff;color:#111;border:1.5px solid #111;margin-top:8px" onclick="shareP(${idx})">مشاركة المنتج</button>
       </div></article>`;
   }).join(""):'<p class="muted">لا يوجد شيء هنا بعد — كن أول من يعرض منتجه!</p>';
   $("cartCount").textContent=cart.length;
@@ -211,6 +212,7 @@ function render(){
 function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud").forEach(b=>{b.style.background=b===btn?"#111":"#f3f4f6";b.style.color=b===btn?"#fff":"#111";});render();}
 function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_ratings",JSON.stringify(ratings));render();toast("شكراً على تقييمك ⭐");}
 function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
+function shareP(i){const p=products[i];const t=p.name+" — "+p.price+" درهم في EN LIGNE SHOP";if(navigator.share)navigator.share({title:p.name,text:t,url:location.href});else{navigator.clipboard&&navigator.clipboard.writeText(t+" "+location.href);toast("تم نسخ رابط المنتج ✓");}}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,size:$("size-"+i).value,color:$("color-"+i).value});
