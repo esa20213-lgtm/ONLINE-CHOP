@@ -63,7 +63,7 @@
     <button data-view="cart">السلة (<span id="cartCount">0</span>)</button>
     <button data-view="brand">العلامة</button>
   </nav>
-  <select id="lang" onchange="setLang(this.value)" style="width:auto;background:#fff;color:#111;font-weight:700"><option value="ar">العربية</option><option value="fr">Français</option></select>
+  <select id="lang" onchange="setLang(this.value)" style="width:auto;background:#fff;color:#111;font-weight:700"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select>
 </header>
 
 <section class="hero" id="hero">
@@ -216,19 +216,23 @@ $("orderForm").addEventListener("submit",e=>{
 render();
 
 const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
-const AR={};Object.entries(FR).forEach(([a,f])=>AR[f]=a);
+const EN={"المتجر":"Shop","بيع":"Sell","العلامة":"Brand","سوق الجميع.":"EVERYONE'S MARKET.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Come in, list your product, and sell with no account or permission.","اعرض منتجك":"List your product","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Delivery all over Morocco","💵 الدفع عند الاستلام":"💵 Cash on delivery","🛍️ البيع دون حساب":"🛍️ Sell without an account","منتجات جديدة":"New products","الكل":"All","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pants","سترات":"Jackets","فساتين":"Dresses","إكسسوارات":"Accessories","اسم متجرك":"Your shop name","اسم المنتج":"Product name","الفئة":"Category","الثمن (درهم)":"Price (MAD)","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","اعرض المنتج":"Publish product","سلتك":"Your cart","الاسم":"Name","الهاتف":"Phone","العنوان / المدينة":"Address / city","اطلب الآن":"Order now","أسود":"Black","أبيض":"White","رمادي":"Grey"};
+const ES={"المتجر":"Tienda","بيع":"Vender","العلامة":"Marca","سوق الجميع.":"EL MERCADO DE TODOS.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entra, publica tu producto y vende sin cuenta ni permiso.","اعرض منتجك":"Publica tu producto","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Envío a todo Marruecos","💵 الدفع عند الاستلام":"💵 Pago contra entrega","🛍️ البيع دون حساب":"🛍️ Vende sin cuenta","منتجات جديدة":"Productos nuevos","الكل":"Todo","هوديز":"Sudaderas","أحذية رياضية":"Zapatillas","سراويل":"Pantalones","سترات":"Chaquetas","فساتين":"Vestidos","إكسسوارات":"Accesorios","اسم متجرك":"Nombre de tu tienda","اسم المنتج":"Nombre del producto","الفئة":"Categoría","الثمن (درهم)":"Precio (MAD)","المقاسات":"Tallas","الألوان":"Colores","الوصف":"Descripción","اعرض المنتج":"Publicar producto","سلتك":"Tu carrito","الاسم":"Nombre","الهاتف":"Teléfono","العنوان / المدينة":"Dirección / ciudad","اطلب الآن":"Pedir ahora","أسود":"Negro","أبيض":"Blanco","رمادي":"Gris"};
+const DICTS={fr:FR,en:EN,es:ES};
+let curLang="ar";
 function setLang(l){
   localStorage.setItem("lang",l);
   document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
-  const dict=l==="fr"?FR:AR;
+  const dict=l==="ar"?Object.fromEntries(Object.entries(DICTS[curLang]||{}).map(([a,f])=>[f,a])):DICTS[l];
+  curLang=l;
   document.querySelectorAll("body *").forEach(el=>{
     el.childNodes.forEach(n=>{if(n.nodeType===3){const t=n.textContent.trim();if(dict[t])n.textContent=n.textContent.replace(t,dict[t]);}});
   });
-  $("search").placeholder=l==="fr"?"Chercher un produit...":"ابحث عن منتج...";
+  $("search").placeholder={ar:"ابحث عن منتج...",fr:"Chercher un produit...",en:"Search a product...",es:"Buscar un producto..."}[l];
 }
 const savedLang=localStorage.getItem("lang")||"ar";
 document.getElementById("lang").value=savedLang;
-if(savedLang==="fr")setLang("fr");
+if(savedLang!=="ar")setLang(savedLang);
 </script>
 </body>
 </html>
