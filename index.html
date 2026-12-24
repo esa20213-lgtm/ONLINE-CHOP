@@ -194,6 +194,8 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
           <option value="25">مدينة أخرى — 25 درهم</option>
         </select></label>
       <div class="total" id="cartTotal"></div>
+      <p class="muted" id="pointsInfo"></p>
+      <button class="btn" style="background:#fff;color:#111;border:1.5px solid #111" onclick="redeemPoints()">استعمل 100 نقطة = تخفيض 20 درهم 🎁</button>
       <form id="orderForm">
         <label>الاسم<input required name="name" placeholder="اسمك الكامل"></label>
         <label>الهاتف<input required name="phone" type="tel" placeholder="06 XX XX XX XX"></label>
@@ -592,10 +594,16 @@ function renderCart(){
     :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
   const total=cart.reduce((s,it)=>s+it.price*(it.qty||1),0);
   const fee=total>=500?0:+((document.getElementById("city")||{}).value||25);
-  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم${discount?` — تخفيض: -${Math.round(total*discount)} درهم`:""}<br><span class="muted" style="font-size:15px">التوصيل: ${fee===0?"مجاني 🎉":fee+" درهم"} — المجموع الكلي: ${Math.round(total*(1-discount))+fee} درهم</span>`:"";
+  $("pointsInfo").textContent="نقاط الولاء ديالك: "+getPoints()+" نقطة 🎁 (كل 10 درهم شراء = نقطة)";
+  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم${discount?` — تخفيض: -${Math.round(total*discount)} درهم`:""}<br><span class="muted" style="font-size:15px">التوصيل: ${fee===0?"مجاني 🎉":fee+" درهم"} — المجموع الكلي: ${Math.max(0,Math.round(total*(1-discount))+fee-pointsDiscount)} درهم${pointsDiscount?" (تخفيض النقاط: -20 درهم)":""}</span>`:"";
   $("cartCount").textContent=cart.length;
 }
-let discount=0;
+let discount=0;let pointsDiscount=0;
+function getPoints(){return +localStorage.getItem("points")||0;}
+function redeemPoints(){
+  if(getPoints()<100){toast("عندك "+getPoints()+" نقطة، خاصك 100 نقطة");return;}
+  localStorage.setItem("points",getPoints()-100);pointsDiscount=20;renderCart();toast("تم تطبيق تخفيض 20 درهم 🎁");
+}
 function applyCoupon(){const c=$("coupon").value.trim().toUpperCase();discount=(c==="WELCOME10")?0.10:0;toast(discount?"تم تطبيق تخفيض 10٪ 🎉":"كود غير صحيح");renderCart();}
 function chgQty(i,d){cart[i].qty=Math.max(1,(cart[i].qty||1)+d);save();renderCart();}
 function removeItem(i){cart.splice(i,1);save();renderCart();render();}
@@ -631,7 +639,7 @@ $("orderForm").addEventListener("submit",async e=>{
   try{await fetch(SB_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({customer:f.get("name"),phone:f.get("phone"),address:f.get("address"),items:lines,total:total,code:orderCode,status:"جديد"})});}catch(err){}
   window.open("https://wa.me/212684657467?text="+encodeURIComponent(msg),"_blank");
   cart=[];save();renderCart();render();e.target.reset();
-  toast("تم استلام طلبك! رقم الطلب: "+orderCode+" ✓");
+  localStorage.setItem("points",getPoints()+Math.floor(total/10));pointsDiscount=0;toast("تم استلام طلبك! رقم الطلب: "+orderCode+" ✓ ربحت "+Math.floor(total/10)+" نقطة 🎁");
 });
 render();loadShared();authState();
 if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
