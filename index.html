@@ -459,7 +459,7 @@ function show(v){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
-function render(){renderStoriesDeals();renderExtras();if(window.curLang&&curLang!=="ar")setTimeout(()=>setLang(curLang),0);
+function render(){renderStoriesDeals();renderExtras();if(typeof curLang!=="undefined"&&curLang!=="ar")setTimeout(()=>setLang(curLang),0);
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
   const pMin=+((document.getElementById("priceMin")||{}).value||0),pMax=+((document.getElementById("priceMax")||{}).value||100000);
   let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.sizeFilter||p.sizes.split(",").map(x=>x.trim()).includes(window.sizeFilter))&&(!window.colorFilter||p.colors.includes(window.colorFilter))&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
