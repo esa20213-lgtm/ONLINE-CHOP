@@ -185,6 +185,15 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
         <button class="btn coral" type="submit">اطلب الآن</button>
       </form>
     </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>تتبع طلبك</h2>
+      <div class="row" style="margin-top:12px">
+        <input id="trackCode" placeholder="رقم الطلب مثال: ELS-123456">
+        <input id="trackPhone" placeholder="رقم الهاتف">
+      </div>
+      <button class="btn" onclick="trackOrder()">تتبع</button>
+      <div id="trackResult" style="margin-top:12px"></div>
+    </div>
   </section>
 
   <section id="view-brand" class="hidden">
@@ -380,7 +389,7 @@ async function loadOrders(){
     if(!r.ok){box.innerHTML='<p class="muted">لا يمكن عرض الطلبات الآن.</p>';return;}
     const rows=await r.json();
     if(!rows.length){box.innerHTML='<p class="muted">لا توجد طلبات بعد.</p>';return;}
-    box.innerHTML=rows.map(o=>`<div class="cart-item"><span><b>${o.customer}</b> · ${o.phone}<br><span class="muted">${o.address}</span><br>${(o.items||"").replace(/\n/g,"<br>")}</span><b>${o.total} درهم</b></div>`).join("");
+    box.innerHTML=rows.map(o=>`<div class="cart-item"><span><b>${o.customer}</b> · ${o.phone}<br><span class="muted">${o.address} · ${o.code||""} · ${o.status||"جديد"}</span><br>${(o.items||"").replace(/\n/g,"<br>")}<br><button onclick="setOrderStatus(${o.id},'قيد التحضير')" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">قيد التحضير</button> <button onclick="setOrderStatus(${o.id},'في الطريق')" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">في الطريق</button> <button onclick="setOrderStatus(${o.id},'تم التوصيل')" style="border:1px solid #111;background:#111;color:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">تم التوصيل</button></span><b>${o.total} درهم</b></div>`).join("");
   }catch(e){box.innerHTML='<p class="muted">وقع خطأ في الاتصال.</p>';}
 }
 async function loadStats(){
@@ -416,6 +425,23 @@ function openProduct(i){
 }
 function closeProduct(){document.getElementById("productModal").style.display="none";}
 document.getElementById("productModal").addEventListener("click",e=>{if(e.target.id==="productModal")closeProduct();});
+async function trackOrder(){
+  const code=document.getElementById("trackCode").value.trim().toUpperCase();
+  const phone=document.getElementById("trackPhone").value.trim();
+  const box=document.getElementById("trackResult");
+  if(!code||!phone){box.innerHTML='<p class="muted">ادخل رقم الطلب والهاتف.</p>';return;}
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code,p_phone:phone})});
+    const rows=await r.json();
+    if(!r.ok||!rows.length){box.innerHTML='<p class="muted">لم نجد هذا الطلب.</p>';return;}
+    box.innerHTML=`<p>حالة طلبك: <b>${rows[0].status}</b></p><p class="muted">${(rows[0].items||"").replace(/\n/g,"<br>")} · ${rows[0].total} درهم</p>`;
+  }catch(e){box.innerHTML='<p class="muted">وقع خطأ في الاتصال.</p>';}
+}
+async function setOrderStatus(id,status){
+  const token=localStorage.getItem("sb_token");if(!token)return;
+  try{await fetch(SB_URL+"/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({status})});}catch(e){}
+  loadOrders();toast("تم تحديث حالة الطلب ✓");
+}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
@@ -460,11 +486,12 @@ $("orderForm").addEventListener("submit",async e=>{
   const f=new FormData(e.target);
   const lines=cart.map(it=>"- "+it.name+" x"+(it.qty||1)+" ("+it.size+"/"+it.color+") "+(it.price*(it.qty||1))+" درهم").join("\n");
   const total=cart.reduce((a,it)=>a+it.price*(it.qty||1),0);
-  const msg="طلب جديد من EN LIGNE SHOP\n"+lines+"\nالمجموع: "+total+" درهم\nالاسم: "+f.get("name")+"\nالهاتف: "+f.get("phone")+"\nالعنوان: "+f.get("address");
-  try{await fetch(SB_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({customer:f.get("name"),phone:f.get("phone"),address:f.get("address"),items:lines,total:total})});}catch(err){}
+  const orderCode="ELS-"+Math.floor(100000+Math.random()*900000);
+  const msg="طلب جديد من EN LIGNE SHOP\nرقم الطلب: "+orderCode+"\n"+lines+"\nالمجموع: "+total+" درهم\nالاسم: "+f.get("name")+"\nالهاتف: "+f.get("phone")+"\nالعنوان: "+f.get("address");
+  try{await fetch(SB_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({customer:f.get("name"),phone:f.get("phone"),address:f.get("address"),items:lines,total:total,code:orderCode,status:"جديد"})});}catch(err){}
   window.open("https://wa.me/212684657467?text="+encodeURIComponent(msg),"_blank");
   cart=[];save();renderCart();render();e.target.reset();
-  toast("تم استلام طلبك! سنتصل بك للتأكيد ✓");
+  toast("تم استلام طلبك! رقم الطلب: "+orderCode+" ✓");
 });
 render();loadShared();authState();
 
