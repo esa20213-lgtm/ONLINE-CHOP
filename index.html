@@ -116,6 +116,11 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
         <option value="">الترتيب: الأحدث</option><option value="asc">الثمن: من الأقل</option><option value="desc">الثمن: من الأعلى</option>
       </select>
     </div>
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px;margin-bottom:16px">
+      <b style="font-size:18px">🗺️ خريطة البائعين</b>
+      <iframe title="خريطة المغرب" src="https://www.openstreetmap.org/export/embed.html?bbox=-17.0%2C27.5%2C-1.0%2C36.0&layer=mapnik" style="width:100%;height:280px;border:0;border-radius:12px;margin-top:10px" loading="lazy"></iframe>
+      <div id="cityChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+    </div>
     <div id="compareBar" style="display:none;background:#111;color:#fff;border-radius:14px;padding:12px;margin-bottom:14px;align-items:center;justify-content:space-between;gap:10px">
       <span id="compareText"></span>
       <span><button onclick="openCompare()" style="background:#fff;color:#111;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">قارن الآن</button>
@@ -130,6 +135,7 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <p class="muted">دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.</p>
       <form id="sellForm">
         <label>اسم متجرك<input required name="seller" placeholder="مثال: متجر ياسين"></label>
+        <label>مدينة البائع<select name="city"><option>الدار البيضاء</option><option>الرباط</option><option>مراكش</option><option>فاس</option><option>أكادير</option><option>طنجة</option><option>مدينة أخرى</option></select></label>
         <label>اسم المنتج<input required name="name" placeholder="مثال: هودي واسع"></label>
         <div class="row">
           <label>الفئة<select name="category"><option>هوديز</option><option>أحذية رياضية</option><option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option></select></label>
@@ -328,7 +334,7 @@ async function loadShared(){
     const r=await fetch(SB_URL+"/rest/v1/products?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
     if(!r.ok)return;
     const rows=await r.json();
-    const remote=rows.map(x=>({id:x.id,seller:x.seller||"بائع",audience:x.audience||"رجال",name:x.name,category:x.category||"هوديز",price:+x.price,sizes:x.sizes||"مقاس واحد",colors:x.colors||"—",photo:x.photo||"",emoji:x.emoji||"👕",desc:x.description||"",stock:x.stock==null?10:x.stock,sponsored:!!x.sponsored,wholesale:+x.wholesale||0,wholesaleMin:x.wholesale_min||10}));
+    const remote=rows.map(x=>({id:x.id,seller:x.seller||"بائع",city:x.city||"",audience:x.audience||"رجال",name:x.name,category:x.category||"هوديز",price:+x.price,sizes:x.sizes||"مقاس واحد",colors:x.colors||"—",photo:x.photo||"",emoji:x.emoji||"👕",desc:x.description||"",stock:x.stock==null?10:x.stock,sponsored:!!x.sponsored,wholesale:+x.wholesale||0,wholesaleMin:x.wholesale_min||10}));
     const seen=new Set(remote.map(x=>x.seller+"|"+x.name));
     products=[...remote,...products.filter(x=>!seen.has(x.seller+"|"+x.name))];
     render();
@@ -350,7 +356,7 @@ function show(v){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
 function render(){renderStoriesDeals();
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
-  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
+  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
   const so=$("sort")?$("sort").value:"";if(so==="asc")list=[...list].sort((a,b)=>a.price-b.price);if(so==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
@@ -670,7 +676,15 @@ function imageSearch(input){
   };
   img.src=URL.createObjectURL(file);
 }
-function renderStoriesDeals(){
+function renderCityChips(){
+  const counts={};
+  products.forEach(p=>{if(p.city)counts[p.city]=(counts[p.city]||0)+1;});
+  const el=document.getElementById("cityChips");if(!el)return;
+  el.innerHTML=Object.keys(counts).length?Object.entries(counts).map(([c,n])=>
+    `<button onclick="document.getElementById('search').value='${c}';render()" style="border:1.5px solid #111;background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700">📍 ${c} · ${n} منتج</button>`).join("")
+    :'<span class="muted">البائعون الجدد غادي يبانو هنا حسب المدينة.</span>';
+}
+function renderStoriesDeals(){renderCityChips();
   const sellers=[...new Set(products.map(p=>p.seller))];
   document.getElementById("stories").innerHTML=sellers.map(name=>{
     const p=products.find(x=>x.seller===name&&x.photo);
@@ -734,12 +748,12 @@ $("sellForm").addEventListener("input",e=>{
 $("sellForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=new FormData(e.target);
-  const prod={seller:f.get("seller"),name:f.get("name"),category:f.get("category"),audience:f.get("audience"),price:+f.get("price"),
+  const prod={seller:f.get("seller"),city:f.get("city"),name:f.get("name"),category:f.get("category"),audience:f.get("audience"),price:+f.get("price"),
     stock:+f.get("stock")||10,sponsored:!!f.get("sponsored"),wholesale:+f.get("wholesale")||0,wholesaleMin:+f.get("wholesaleMin")||10,sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:uploadedPhoto||f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""};
   let shared=false;
   try{
     const r=await fetch(SB_URL+"/rest/v1/products",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({seller:prod.seller,audience:prod.audience,name:prod.name,category:prod.category,price:prod.price,sizes:prod.sizes,colors:prod.colors,emoji:prod.emoji,photo:prod.photo,description:prod.desc,stock:prod.stock,sponsored:prod.sponsored,wholesale:prod.wholesale,wholesale_min:prod.wholesaleMin})});
+      body:JSON.stringify({seller:prod.seller,city:prod.city,audience:prod.audience,name:prod.name,category:prod.category,price:prod.price,sizes:prod.sizes,colors:prod.colors,emoji:prod.emoji,photo:prod.photo,description:prod.desc,stock:prod.stock,sponsored:prod.sponsored,wholesale:prod.wholesale,wholesale_min:prod.wholesaleMin})});
     shared=r.ok;
   }catch(err){}
   products.unshift(prod);
