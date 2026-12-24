@@ -139,6 +139,16 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <button class="badge sizef" data-size="43" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">43</button>
       <button class="badge sizef" data-size="44" onclick="setSize(this)" style="border:0;cursor:pointer;padding:8px 16px">44</button>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+      <b>اللون:</b>
+      <button class="badge colorf" data-color="" onclick="setColor(this)" style="border:0;cursor:pointer;padding:8px 16px;background:#111;color:#fff">الكل</button>
+      <button class="badge colorf" data-color="أسود" onclick="setColor(this)" style="border:1px solid #111;cursor:pointer;padding:8px 16px;background:#111;color:#fff">⚫ أسود</button>
+      <button class="badge colorf" data-color="أبيض" onclick="setColor(this)" style="border:1px solid #ccc;cursor:pointer;padding:8px 16px;background:#fff">⚪ أبيض</button>
+      <button class="badge colorf" data-color="أزرق" onclick="setColor(this)" style="border:0;cursor:pointer;padding:8px 16px;background:#2563eb;color:#fff">🔵 أزرق</button>
+      <button class="badge colorf" data-color="أحمر" onclick="setColor(this)" style="border:0;cursor:pointer;padding:8px 16px;background:#dc2626;color:#fff">🔴 أحمر</button>
+      <button class="badge colorf" data-color="رمادي" onclick="setColor(this)" style="border:0;cursor:pointer;padding:8px 16px;background:#6b7280;color:#fff">رمادي</button>
+      <button class="badge colorf" data-color="وردي" onclick="setColor(this)" style="border:0;cursor:pointer;padding:8px 16px;background:#ec4899;color:#fff">وردي</button>
+    </div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px">
       <b>الثمن:</b>
       <input id="priceMin" type="number" min="0" placeholder="من" style="width:90px" oninput="render()">
@@ -284,6 +294,35 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <p style="margin-top:14px"><span class="badge">أسود</span> <span class="badge">أبيض</span> <span class="badge">رمادي</span></p>
     </div>
   </section>
+
+  <section style="margin-top:34px">
+    <h2 class="section-title">🔴 التسوق المباشر</h2>
+    <div class="panel" style="background:#111;color:#fff;text-align:center">
+      <p style="font-size:20px;font-weight:900">بث مباشر كل جمعة 20:00 — عروض حصرية للمتابعين</p>
+      <p style="color:#d1d5db">العد التنازلي للبث القادم: <b id="liveTimer">--</b></p>
+      <a href="https://wa.me/212684657467?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1" target="_blank" style="display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:11px 26px;font-weight:900;text-decoration:none">🔴 سجّل للبث المباشر</a>
+    </div>
+  </section>
+  <section style="margin-top:34px">
+    <h2 class="section-title">🔨 المزادات</h2>
+    <div id="auctions" class="grid"></div>
+  </section>
+  <section style="margin-top:34px">
+    <h2 class="section-title">🎁 بطاقات الهدايا والإحالة</h2>
+    <div class="grid">
+      <div class="panel"><h3>بطاقة هدية</h3><p class="muted">اشترِ بطاقة هدية 100 / 200 / 500 درهم واهدها لمن تحب.</p>
+        <div class="row"><select id="giftAmount"><option>100</option><option>200</option><option>500</option></select>
+        <button class="btn" style="margin:0" onclick="buyGift()">اشترِ البطاقة</button></div>
+        <p id="giftResult" style="margin-top:10px"></p></div>
+      <div class="panel"><h3>برنامج الإحالة</h3><p class="muted">شارك رابطك، وكل صديق يشتري يربحك 50 نقطة 🎁</p>
+        <button class="btn" onclick="shareReferral()">شارك رابط الإحالة</button>
+        <p class="muted" id="refInfo" style="margin-top:10px"></p></div>
+    </div>
+  </section>
+  <section style="margin-top:34px">
+    <h2 class="section-title">📰 مدونة الموضة</h2>
+    <div class="grid" id="blog"></div>
+  </section>
 </main>
 <div id="productModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:90;overflow:auto;padding:18px">
   <div style="max-width:560px;margin:24px auto;background:#fff;color:#111;border-radius:20px;overflow:hidden">
@@ -329,7 +368,11 @@ const STARTERS=[
  {seller:"EN LIGNE SHOP",audience:"نساء",name:"حذاء بكعب",category:"أحذية رياضية",price:329,sizes:"36, 37, 38, 39, 40",colors:"أسود، بيج",emoji:"👠",photo:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&q=80&auto=format&fit=crop",desc:"حذاء أنيق للمناسبات."},
  {seller:"EN LIGNE SHOP",audience:"نساء",name:"عطر فاخر",category:"إكسسوارات",price:399,sizes:"50ml, 100ml",colors:"ذهبي",emoji:"🌸",photo:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&q=80&auto=format&fit=crop",desc:"عطر ثابت برائحة فاخرة."},
  {seller:"EN LIGNE SHOP",audience:"نساء",name:"تنورة صيفية",category:"فساتين",price:189,sizes:"S, M, L",colors:"أبيض، وردي",emoji:"👗",photo:"https://images.unsplash.com/photo-1583496661160-fb5886a13d44?w=600&q=80&auto=format&fit=crop",desc:"تنورة خفيفة ومريحة."},
- {seller:"EN LIGNE SHOP",audience:"نساء",name:"جاكيت جلد",category:"سترات",price:549,sizes:"S, M, L",colors:"أسود",emoji:"🧥",photo:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80&auto=format&fit=crop",desc:"جاكيت جلد بجودة عالية."}
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"جاكيت جلد",category:"سترات",price:549,sizes:"S, M, L",colors:"أسود",emoji:"🧥",photo:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80&auto=format&fit=crop",desc:"جاكيت جلد بجودة عالية."} ,
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"جاكيت شتوي",category:"سترات",price:499,old:649,sizes:"M, L, XL",colors:"أسود, رمادي",emoji:"🧥",photo:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80&auto=format&fit=crop",desc:"جاكيت دافئ للشتاء."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"حقيبة يد جلدية",category:"إكسسوارات",price:399,sizes:"مقاس واحد",colors:"أسود, بني",emoji:"👜",photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80&auto=format&fit=crop",desc:"حقيبة أنيقة للاستعمال اليومي."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء جلد كلاسيكي",category:"أحذية رياضية",price:549,sizes:"40, 41, 42, 43, 44",colors:"أسود, بني",emoji:"👞",photo:"https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=600&q=80&auto=format&fit=crop",desc:"حذاء جلد طبيعي."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"فستان سهرة",category:"فساتين",price:699,old:899,sizes:"S, M, L",colors:"أسود, أحمر",emoji:"👗",photo:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&q=80&auto=format&fit=crop",desc:"فستان أنيق للمناسبات."}
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
 STARTERS.forEach(st=>{if(!products.some(p=>p.name===st.name))products.push(st);});
@@ -375,10 +418,10 @@ function show(v){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
-function render(){renderStoriesDeals();
+function render(){renderStoriesDeals();renderExtras();
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
   const pMin=+((document.getElementById("priceMin")||{}).value||0),pMax=+((document.getElementById("priceMax")||{}).value||100000);
-  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.sizeFilter||p.sizes.split(",").map(x=>x.trim()).includes(window.sizeFilter))&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
+  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.sizeFilter||p.sizes.split(",").map(x=>x.trim()).includes(window.sizeFilter))&&(!window.colorFilter||p.colors.includes(window.colorFilter))&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
   const so=$("sort")?$("sort").value:"";if(so==="asc")list=[...list].sort((a,b)=>a.price-b.price);if(so==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
@@ -406,6 +449,7 @@ function setSize(btn){
   document.querySelectorAll(".sizef").forEach(b=>{b.style.background=b===btn?"#111":"";b.style.color=b===btn?"#fff":"";});
   render();
 }
+function setColor(btn){window.colorFilter=btn.dataset.color;render();}
 function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud").forEach(b=>{b.style.background=b===btn?"#111":"#f3f4f6";b.style.color=b===btn?"#fff":"#111";});render();}
 function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_ratings",JSON.stringify(ratings));render();toast("شكراً على تقييمك ⭐");}
 function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
@@ -743,6 +787,57 @@ async function enableDiscountNotifications(){
     toast("تم تفعيل إشعارات التخفيضات 🔔");
   }else toast("لم يتم تفعيل الإشعارات");
 }
+function buyGift(){
+  const amt=document.getElementById("giftAmount").value;
+  const code="GIFT-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const gifts=JSON.parse(localStorage.getItem("gifts")||"{}");gifts[code]=+amt;
+  localStorage.setItem("gifts",JSON.stringify(gifts));
+  document.getElementById("giftResult").innerHTML="كود بطاقتك: <b>"+code+"</b> ("+amt+" درهم) — استعمله في خانة كود التخفيض في السلة.";
+  window.open("https://wa.me/212684657467?text="+encodeURIComponent("أريد شراء بطاقة هدية "+amt+" درهم، الكود: "+code),"_blank");
+}
+function shareReferral(){
+  let code=localStorage.getItem("ref_code");
+  if(!code){code="REF-"+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem("ref_code",code);}
+  const link="https://enligneshop.com/?ref="+code;
+  if(navigator.share)navigator.share({title:"EN LIGNE SHOP",text:"تسوق من EN LIGNE SHOP",url:link});
+  else{navigator.clipboard&&navigator.clipboard.writeText(link);toast("تم نسخ رابط الإحالة ✓");}
+  document.getElementById("refInfo").textContent="رابطك: "+link;
+}
+const ARTICLES=[
+ {t:"كيف تختار مقاسك الصحيح؟",d:"دليل سريع لقياس الصدر والخصر واختيار المقاس المناسب دون أخطاء.",img:"https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&q=80&auto=format&fit=crop"},
+ {t:"ألوان الموسم في المغرب",d:"الأسود والأبيض والبيج تتصدر موضة هذا الموسم، اكتشف كيف تنسقها.",img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&q=80&auto=format&fit=crop"},
+ {t:"كيف تبيع ملابسك أونلاين؟",d:"خطوات بسيطة لعرض منتجاتك في EN LIGNE SHOP والوصول لزبناء في كل المغرب.",img:"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80&auto=format&fit=crop"}
+];
+function renderExtras(){
+  const blog=document.getElementById("blog");
+  if(blog)blog.innerHTML=ARTICLES.map(a=>`<article class="card"><div class="img"><img src="${a.img}" alt=""></div><div class="body"><h3>${a.t}</h3><p class="muted">${a.d}</p></div></article>`).join("");
+  const auc=document.getElementById("auctions");
+  if(auc){
+    const bids=JSON.parse(localStorage.getItem("bids")||"{}");
+    auc.innerHTML=products.slice(0,3).map((p,i)=>{
+      const start=Math.round(p.price*0.6),current=bids[p.name]||start;
+      return `<article class="card"><div class="img">${p.photo?`<img src="${p.photo}" alt="">`:p.emoji||"👕"}</div>
+      <div class="body"><h3>${p.name}</h3><p class="muted">الثمن العادي: ${p.price} درهم</p>
+      <p>أعلى مزايدة: <b>${current} درهم</b></p>
+      <div class="row"><input id="bid-${i}" type="number" placeholder="مزايدتك"><button class="btn" style="margin:0" onclick="placeBid(${i})">زايد 🔨</button></div></div></article>`;
+    }).join("");
+  }
+  const lt=document.getElementById("liveTimer");
+  if(lt){
+    const now=new Date(),next=new Date(now);
+    next.setDate(now.getDate()+((5-now.getDay()+7)%7||7));next.setHours(20,0,0,0);
+    const diff=next-now,days=Math.floor(diff/86400000),hrs=Math.floor(diff%86400000/3600000);
+    lt.textContent=days+" يوم و "+hrs+" ساعة";
+  }
+}
+function placeBid(i){
+  const p=products[i],val=+document.getElementById("bid-"+i).value;
+  const bids=JSON.parse(localStorage.getItem("bids")||"{}");
+  const current=bids[p.name]||Math.round(p.price*0.6);
+  if(!val||val<=current){toast("المزايدة خاصها تكون أكبر من "+current+" درهم");return;}
+  bids[p.name]=val;localStorage.setItem("bids",JSON.stringify(bids));
+  toast("تم تسجيل مزايدتك: "+val+" درهم 🔨");renderExtras();
+}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,wholesale:p.wholesale||0,wholesaleMin:p.wholesaleMin||10,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
@@ -765,7 +860,10 @@ function redeemPoints(){
   if(getPoints()<100){toast("عندك "+getPoints()+" نقطة، خاصك 100 نقطة");return;}
   localStorage.setItem("points",getPoints()-100);pointsDiscount=20;renderCart();toast("تم تطبيق تخفيض 20 درهم 🎁");
 }
-function applyCoupon(){const c=$("coupon").value.trim().toUpperCase();discount=(c==="WELCOME10")?0.10:0;toast(discount?"تم تطبيق تخفيض 10٪ 🎉":"كود غير صحيح");renderCart();}
+function applyCoupon(){const c=$("coupon").value.trim().toUpperCase();
+  const gifts=JSON.parse(localStorage.getItem("gifts")||"{}");
+  if(gifts[c]){pointsDiscount=gifts[c];delete gifts[c];localStorage.setItem("gifts",JSON.stringify(gifts));toast("تم تطبيق بطاقة الهدية 🎁");renderCart();return;}
+  discount=(c==="WELCOME10")?0.10:0;toast(discount?"تم تطبيق تخفيض 10٪ 🎉":"كود غير صحيح");renderCart();}
 function chgQty(i,d){cart[i].qty=Math.max(1,(cart[i].qty||1)+d);save();renderCart();}
 function removeItem(i){cart.splice(i,1);save();renderCart();render();}
 $("sellForm").addEventListener("input",e=>{
@@ -803,6 +901,10 @@ $("orderForm").addEventListener("submit",async e=>{
   localStorage.setItem("points",getPoints()+Math.floor(total/10));pointsDiscount=0;toast("تم استلام طلبك! رقم الطلب: "+orderCode+" ✓ ربحت "+Math.floor(total/10)+" نقطة 🎁");
 });
 render();loadShared();authState();
+if(new URLSearchParams(location.search).get("ref")&&!localStorage.getItem("ref_used")){
+  localStorage.setItem("ref_used","1");localStorage.setItem("points",(+localStorage.getItem("points")||0)+50);
+  setTimeout(()=>toast("ربحت 50 نقطة هدية الإحالة 🎁"),800);
+}
 if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
   fetch(SB_URL+"/rest/v1/visits",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({page:location.pathname})}).catch(()=>{});
 }
