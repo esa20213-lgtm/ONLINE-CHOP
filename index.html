@@ -420,6 +420,14 @@ function openProduct(i){
       <p>${p.desc||""}</p>
       <p class="muted">المقاسات: ${p.sizes}<br>الألوان: ${p.colors}</p>
       <button class="btn coral" onclick="addToCart(${i});closeProduct()">أضف إلى السلة</button>
+      <h3 style="margin:20px 0 10px">منتجات مشابهة</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px">
+      ${products.map((q,j)=>({q,j})).filter(x=>x.j!==i&&x.q.category===p.category).slice(0,4).map(x=>`
+        <div style="cursor:pointer;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden" onclick="openProduct(${x.j})">
+          ${x.q.photo?`<img src="${x.q.photo}" style="width:100%;height:110px;object-fit:cover">`:`<div style="font-size:44px;text-align:center;padding:22px;background:#f3f4f6">${x.q.emoji||"👕"}</div>`}
+          <div style="padding:10px"><b>${x.q.name}</b><br><span class="muted">${x.q.price} درهم</span></div>
+        </div>`).join("")}
+      </div>
     </div>`;
   document.getElementById("productModal").style.display="block";
 }
