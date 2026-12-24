@@ -124,11 +124,7 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
 <main>
   <section id="view-shop">
     <div id="stories" style="display:flex;gap:14px;overflow:auto;padding:4px 2px 14px"></div>
-    <div style="background:#fff;border:2px solid #111;border-radius:16px;padding:14px;margin-bottom:18px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <b style="font-size:19px">⚡ عروض اليوم</b><span class="muted">ينتهي بعد <b id="dealTimer">--:--:--</b></span>
-      </div>
-      </div>
+
     <h2 class="section-title">منتجات جديدة</h2>
     <div class="perks" style="justify-content:flex-start;margin:0 0 16px">
       <button class="badge aud active" data-aud="" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px;background:#111;color:#fff">الكل</button>
@@ -804,7 +800,7 @@ function renderStoriesDeals(){renderCityChips();
       </div><div style="font-size:12px;margin-top:5px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</div></div>`;
   }).join("");
   const deals=products.map((p,i)=>({p,i})).filter(x=>x.p.old&&x.p.old>x.p.price);
-  document.getElementById("deals").innerHTML=deals.length?deals.map(x=>`
+  const _d=document.getElementById("deals");if(_d)_d.innerHTML=deals.length?deals.map(x=>`
     <div style="flex:0 0 150px;cursor:pointer;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden" onclick="openProduct(${x.i})">
       ${x.p.photo?`<img src="${x.p.photo}" style="width:100%;height:105px;object-fit:cover">`:""}
       <div style="padding:9px"><b>${x.p.name}</b><br><b>${x.p.price} درهم</b> <s style="color:#999">${x.p.old}</s>
