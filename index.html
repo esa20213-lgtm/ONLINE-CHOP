@@ -123,6 +123,7 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
           <label>الفئة<select name="category"><option>هوديز</option><option>أحذية رياضية</option><option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option></select></label>
           <label>القسم<select name="audience"><option>رجال</option><option>نساء</option><option>أطفال</option></select></label>
           <label>الثمن (درهم)<input required name="price" type="number" min="1" placeholder="299"></label>
+          <label>الكمية في المخزون<input name="stock" type="number" min="0" value="10"></label>
         </div>
         <div class="row">
           <label>المقاسات<input name="sizes" placeholder="S, M, L, XL" value="S, M, L, XL"></label>
@@ -288,7 +289,7 @@ async function loadShared(){
     const r=await fetch(SB_URL+"/rest/v1/products?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
     if(!r.ok)return;
     const rows=await r.json();
-    const remote=rows.map(x=>({id:x.id,seller:x.seller||"بائع",audience:x.audience||"رجال",name:x.name,category:x.category||"هوديز",price:+x.price,sizes:x.sizes||"مقاس واحد",colors:x.colors||"—",photo:x.photo||"",emoji:x.emoji||"👕",desc:x.description||""}));
+    const remote=rows.map(x=>({id:x.id,seller:x.seller||"بائع",audience:x.audience||"رجال",name:x.name,category:x.category||"هوديز",price:+x.price,sizes:x.sizes||"مقاس واحد",colors:x.colors||"—",photo:x.photo||"",emoji:x.emoji||"👕",desc:x.description||"",stock:x.stock==null?10:x.stock}));
     const seen=new Set(remote.map(x=>x.seller+"|"+x.name));
     products=[...remote,...products.filter(x=>!seen.has(x.seller+"|"+x.name))];
     render();
@@ -317,15 +318,16 @@ function render(){
     const sizes=p.sizes.split(",").map(s=>`<option>${s.trim()}</option>`).join("");
     const colors=p.colors.split(",").map(s=>`<option>${s.trim()}</option>`).join("");
     return `<article class="card">
-      <div class="img" style="cursor:pointer" onclick="openProduct(${i})">${p.photo?`<img src="${p.photo}" alt="">`:(p.emoji||"👕")}</div>
+      <div class="img" style="cursor:pointer" onclick="openProduct(${idx})">${p.photo?`<img src="${p.photo}" alt="">`:(p.emoji||"👕")}</div>
       <div class="body">
         <span class="seller">${p.seller}</span><button onclick="toggleFav(${idx})" style="border:0;background:none;font-size:20px;cursor:pointer;align-self:flex-start">${favs.includes(p.name)?"❤️":"🤍"}</button>
-        <h3 style="cursor:pointer" onclick="openProduct(${i})">${p.name}</h3>
+        <h3 style="cursor:pointer" onclick="openProduct(${idx})">${p.name}</h3>
         <p class="muted">${p.desc||""}</p>
         <div>${[1,2,3,4,5].map(n=>`<span onclick="rate(${idx},${n})" style="cursor:pointer;font-size:18px;color:${n<=(ratings[p.name]||4)?"#f59e0b":"#d1d5db"}">★</span>`).join("")} <span class="muted">${(ratings[p.name]||4)}.0</span></div>
+        <p class="muted">${(p.stock==null?10:p.stock)<=0?"نفد المخزون ❌":"باقي "+(p.stock==null?10:p.stock)+" في المخزون"}</p>
         <div class="price">${p.price} درهم ${p.old?`<span style="color:#9ca3af;text-decoration:line-through;font-size:15px">${p.old} درهم</span> <span class="badge" style="background:#111;color:#fff">-${Math.round((1-p.price/p.old)*100)}٪</span>`:""}</div>
         <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
-        <button class="btn" onclick="addToCart(${idx})">أضف إلى السلة</button>
+        <button class="btn" ${(p.stock==null?10:p.stock)<=0?"disabled style=\"opacity:.45\"":""} onclick="addToCart(${idx})">${(p.stock==null?10:p.stock)<=0?"نفد المخزون":"أضف إلى السلة"}</button>
         <button class="btn" style="background:#fff;color:#111;border:1.5px solid #111;margin-top:8px" onclick="shareP(${idx})">مشاركة المنتج</button>
       </div></article>`;
   }).join(""):'<p class="muted">لا يوجد شيء هنا بعد — كن أول من يعرض منتجه!</p>';
@@ -504,11 +506,11 @@ $("sellForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const f=new FormData(e.target);
   const prod={seller:f.get("seller"),name:f.get("name"),category:f.get("category"),audience:f.get("audience"),price:+f.get("price"),
-    sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:uploadedPhoto||f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""};
+    stock:+f.get("stock")||10,sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:uploadedPhoto||f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""};
   let shared=false;
   try{
     const r=await fetch(SB_URL+"/rest/v1/products",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({seller:prod.seller,audience:prod.audience,name:prod.name,category:prod.category,price:prod.price,sizes:prod.sizes,colors:prod.colors,emoji:prod.emoji,photo:prod.photo,description:prod.desc})});
+      body:JSON.stringify({seller:prod.seller,audience:prod.audience,name:prod.name,category:prod.category,price:prod.price,sizes:prod.sizes,colors:prod.colors,emoji:prod.emoji,photo:prod.photo,description:prod.desc,stock:prod.stock})});
     shared=r.ok;
   }catch(err){}
   products.unshift(prod);
@@ -524,6 +526,7 @@ $("orderForm").addEventListener("submit",async e=>{
   const total=cart.reduce((a,it)=>a+it.price*(it.qty||1),0);
   const orderCode="ELS-"+Math.floor(100000+Math.random()*900000);
   const msg="طلب جديد من EN LIGNE SHOP\nرقم الطلب: "+orderCode+"\n"+lines+"\nالمجموع: "+total+" درهم\nالاسم: "+f.get("name")+"\nالهاتف: "+f.get("phone")+"\nالعنوان: "+f.get("address");
+  for(const it of cart){const prod=products.find(x=>x.name===it.name);if(prod){prod.stock=Math.max(0,(prod.stock==null?10:prod.stock)-(it.qty||1));if(prod.id){try{await fetch(SB_URL+"/rest/v1/products?id=eq."+prod.id,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({stock:prod.stock})});}catch(e){}}}}
   try{await fetch(SB_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({customer:f.get("name"),phone:f.get("phone"),address:f.get("address"),items:lines,total:total,code:orderCode,status:"جديد"})});}catch(err){}
   window.open("https://wa.me/212684657467?text="+encodeURIComponent(msg),"_blank");
   cart=[];save();renderCart();render();e.target.reset();
