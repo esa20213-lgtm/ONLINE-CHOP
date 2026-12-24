@@ -125,6 +125,7 @@
     <div class="panel">
       <h2>سلتك</h2>
       <div id="cartItems"></div>
+      <div class="row" style="margin-top:14px"><input id="coupon" placeholder="كود التخفيض"><button class="btn" style="flex:0 0 110px;margin:0" onclick="applyCoupon()">تطبيق</button></div>
       <div class="total" id="cartTotal"></div>
       <form id="orderForm">
         <label>الاسم<input required name="name" placeholder="اسمك الكامل"></label>
@@ -224,9 +225,11 @@ function renderCart(){
     <span><button onclick="chgQty(${i},-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">−</button> <b>${it.qty||1}</b> <button onclick="chgQty(${i},1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">+</button> <b>${it.price*(it.qty||1)} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
     :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
   const total=cart.reduce((s,it)=>s+it.price*(it.qty||1),0);
-  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم<br><span class="muted" style="font-size:15px">التوصيل: ${total>=500?"مجاني 🎉":"25 درهم"} — المجموع الكلي: ${total+(total>=500?0:25)} درهم</span>`:"";
+  $("cartTotal").innerHTML=cart.length?`المجموع: ${total} درهم${discount?` — تخفيض: -${Math.round(total*discount)} درهم`:""}<br><span class="muted" style="font-size:15px">التوصيل: ${total>=500?"مجاني 🎉":"25 درهم"} — المجموع الكلي: ${Math.round(total*(1-discount))+(total>=500?0:25)} درهم</span>`:"";
   $("cartCount").textContent=cart.length;
 }
+let discount=0;
+function applyCoupon(){const c=$("coupon").value.trim().toUpperCase();discount=(c==="WELCOME10")?0.10:0;toast(discount?"تم تطبيق تخفيض 10٪ 🎉":"كود غير صحيح");renderCart();}
 function chgQty(i,d){cart[i].qty=Math.max(1,(cart[i].qty||1)+d);save();renderCart();}
 function removeItem(i){cart.splice(i,1);save();renderCart();render();}
 $("sellForm").addEventListener("input",e=>{
