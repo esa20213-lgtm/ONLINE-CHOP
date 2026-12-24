@@ -75,6 +75,7 @@
 
 <main>
   <section id="view-shop">
+    <div style="background:#111;color:#fff;text-align:center;padding:12px;border-radius:14px;font-weight:800;margin-bottom:18px">🔥 تخفيضات: حتى ‎-33٪ على منتجات مختارة</div>
     <h2 class="section-title">منتجات جديدة</h2>
     <div class="perks" style="justify-content:flex-start;margin:0 0 16px">
       <button class="badge aud active" data-aud="" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px;background:#111;color:#fff">الكل</button>
@@ -157,10 +158,10 @@
 
 <script>
 const STARTERS=[
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"هودي واسع",category:"هوديز",price:299,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",photo:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80&auto=format&fit=crop",desc:"هودي ثقيل بقصّة واسعة."},
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",photo:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"سروال كارغو",category:"سراويل",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",photo:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&q=80&auto=format&fit=crop",desc:"سروال كارغو بجيوب كبيرة."},
- {seller:"EN LIGNE SHOP",audience:"نساء",name:"معطف طويل",category:"سترات",price:599,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",photo:"https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80&auto=format&fit=crop",desc:"معطف شتوي دافئ جداً."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"هودي واسع",category:"هوديز",price:299,old:399,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",photo:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80&auto=format&fit=crop",desc:"هودي ثقيل بقصّة واسعة."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,old:599,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",photo:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"سروال كارغو",category:"سراويل",price:279,old:349,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",photo:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&q=80&auto=format&fit=crop",desc:"سروال كارغو بجيوب كبيرة."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"معطف طويل",category:"سترات",price:599,old:799,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",photo:"https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80&auto=format&fit=crop",desc:"معطف شتوي دافئ جداً."},
  {seller:"EN LIGNE SHOP",audience:"رجال",name:"سترة جينز",category:"سترات",price:349,sizes:"S, M, L",colors:"أزرق",emoji:"🧥",photo:"https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80&auto=format&fit=crop",desc:"سترة جينز classique."},
  {seller:"EN LIGNE SHOP",audience:"نساء",name:"فستان صيفي",category:"فساتين",price:259,sizes:"S, M, L",colors:"أحمر، أخضر",emoji:"👗",photo:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&q=80&auto=format&fit=crop",desc:"فستان خفيف لفصل الصيف."},
  {seller:"EN LIGNE SHOP",audience:"رجال",name:"بدلة رياضية كاملة",category:"هوديز",price:399,sizes:"M, L, XL",colors:"رمادي, أسود",emoji:"🏃",photo:"https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=600&q=80&auto=format&fit=crop",desc:"طقم رياضي كامل."},
@@ -198,7 +199,7 @@ function render(){
         <span class="seller">${p.seller}</span><button onclick="toggleFav(${idx})" style="border:0;background:none;font-size:20px;cursor:pointer;align-self:flex-start">${favs.includes(p.name)?"❤️":"🤍"}</button>
         <h3>${p.name}</h3>
         <p class="muted">${p.desc||""}</p>
-        <div class="price">${p.price} درهم</div>
+        <div class="price">${p.price} درهم ${p.old?`<span style="color:#9ca3af;text-decoration:line-through;font-size:15px">${p.old} درهم</span> <span class="badge" style="background:#111;color:#fff">-${Math.round((1-p.price/p.old)*100)}٪</span>`:""}</div>
         <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
         <button class="btn" onclick="addToCart(${idx})">أضف إلى السلة</button>
       </div></article>`;
