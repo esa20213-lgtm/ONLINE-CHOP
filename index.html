@@ -420,6 +420,14 @@ function openProduct(i){
       <p>${p.desc||""}</p>
       <p class="muted">المقاسات: ${p.sizes}<br>الألوان: ${p.colors}</p>
       <button class="btn coral" onclick="addToCart(${i});closeProduct()">أضف إلى السلة</button>
+      <h3 style="margin:20px 0 10px">تعليقات الزبناء</h3>
+      <div id="reviewsBox"><p class="muted">جاري تحميل التعليقات...</p></div>
+      <div class="row" style="margin-top:12px">
+        <input id="revName" placeholder="اسمك">
+        <select id="revStars"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+      </div>
+      <textarea id="revText" rows="2" placeholder="اكتب تعليقك..." style="margin-top:10px"></textarea>
+      <button class="btn" onclick="addReview(${i})">انشر التعليق</button>
       <h3 style="margin:20px 0 10px">منتجات مشابهة</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px">
       ${products.map((q,j)=>({q,j})).filter(x=>x.j!==i&&x.q.category===p.category).slice(0,4).map(x=>`
@@ -429,7 +437,27 @@ function openProduct(i){
         </div>`).join("")}
       </div>
     </div>`;
-  document.getElementById("productModal").style.display="block";
+  document.getElementById("productModal").style.display="block";loadReviews(p.name);
+}
+async function loadReviews(product){
+  const box=document.getElementById("reviewsBox");if(!box)return;
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/reviews?select=*&product=eq."+encodeURIComponent(product)+"&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    const rows=r.ok?await r.json():[];
+    box.innerHTML=rows.length?rows.map(x=>`<div style="border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin-bottom:8px"><b>${x.customer}</b> <span style="color:#f59e0b">${"★".repeat(x.stars||5)}</span><br>${x.comment}</div>`).join(""):'<p class="muted">لا توجد تعليقات بعد. كن أول من يعلّق.</p>';
+  }catch(e){box.innerHTML='<p class="muted">لا توجد تعليقات بعد.</p>';}
+}
+async function addReview(i){
+  const p=products[i];
+  const customer=document.getElementById("revName").value.trim();
+  const comment=document.getElementById("revText").value.trim();
+  const stars=+document.getElementById("revStars").value;
+  if(!customer||!comment){toast("ادخل اسمك وتعليقك");return;}
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/reviews",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({product:p.name,customer,stars,comment})});
+    if(r.ok){toast("تم نشر تعليقك ✓");loadReviews(p.name);}
+    else toast("وقع خطأ، حاول مرة أخرى");
+  }catch(e){toast("وقع خطأ في الاتصال");}
 }
 function closeProduct(){document.getElementById("productModal").style.display="none";}
 document.getElementById("productModal").addEventListener("click",e=>{if(e.target.id==="productModal")closeProduct();});
