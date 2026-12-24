@@ -137,6 +137,19 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       </form>
     </div>
     <div class="panel" style="margin-top:18px">
+      <h2>حساب البائع</h2>
+      <p class="muted" id="authState">سجّل دخولك أو أنشئ حساباً جديداً.</p>
+      <div class="row" style="margin-top:12px">
+        <input id="authEmail" type="email" placeholder="البريد الإلكتروني">
+        <input id="authPass" type="password" placeholder="كلمة السر">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" style="margin:0" onclick="authAction('login')">تسجيل الدخول</button>
+        <button class="btn" style="margin:0;background:#fff;color:#111;border:1.5px solid #111" onclick="authAction('signup')">إنشاء حساب</button>
+        <button class="btn" style="margin:0;background:#fff;color:#111;border:1.5px solid #111" onclick="authLogout()">خروج</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px">
       <h2>لوحة تحكم البائع</h2>
       <p class="muted">اكتب اسم متجرك لترى منتجاتك وأرباحك المتوقعة.</p>
       <div class="row" style="margin-top:12px">
@@ -298,6 +311,25 @@ function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_rati
 function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
 function shareP(i){const p=products[i];const t=p.name+" — "+p.price+" درهم في EN LIGNE SHOP";if(navigator.share)navigator.share({title:p.name,text:t,url:location.href});else{navigator.clipboard&&navigator.clipboard.writeText(t+" "+location.href);toast("تم نسخ رابط المنتج ✓");}}
 function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("البحث بالصوت غير مدعوم في هذا المتصفح");return;}const r=new SR();r.lang="ar-MA";r.onresult=e=>{$("search").value=e.results[0][0].transcript;render();};r.start();toast("تحدث الآن 🎤");}
+function authState(){
+  const u=localStorage.getItem("sb_user");
+  document.getElementById("authState").textContent=u?("مسجل الدخول: "+u):"سجّل دخولك أو أنشئ حساباً جديداً.";
+}
+async function authAction(kind){
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPass").value;
+  if(!email||!password){toast("ادخل البريد وكلمة السر");return;}
+  const url=kind==="signup"?SB_URL+"/auth/v1/signup":SB_URL+"/auth/v1/token?grant_type=password";
+  try{
+    const r=await fetch(url,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+    const d=await r.json();
+    if(!r.ok){toast(d.msg||d.message||"وقع خطأ، حاول مرة أخرى");return;}
+    if(d.access_token){localStorage.setItem("sb_token",d.access_token);localStorage.setItem("sb_user",email);toast("تم تسجيل الدخول ✓");}
+    else toast("تم إنشاء الحساب، أكّد بريدك الإلكتروني ثم سجّل الدخول");
+    authState();
+  }catch(e){toast("وقع خطأ في الاتصال");}
+}
+function authLogout(){localStorage.removeItem("sb_token");localStorage.removeItem("sb_user");authState();toast("تم تسجيل الخروج");}
 function renderDash(){
   const name=document.getElementById("dashSeller").value.trim();
   const box=document.getElementById("dashResult");
@@ -358,7 +390,7 @@ $("orderForm").addEventListener("submit",e=>{
   cart=[];save();renderCart();render();e.target.reset();
   toast("تم استلام طلبك! سنتصل بك للتأكيد ✓");
 });
-render();loadShared();
+render();loadShared();authState();
 
 const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","رجال":"Hommes","نساء":"Femmes","أطفال":"Enfants","القسم":"Section","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
 const EN={"المتجر":"Shop","بيع":"Sell","العلامة":"Brand","سوق الجميع.":"EVERYONE'S MARKET.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Come in, list your product, and sell with no account or permission.","اعرض منتجك":"List your product","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Delivery all over Morocco","💵 الدفع عند الاستلام":"💵 Cash on delivery","🛍️ البيع دون حساب":"🛍️ Sell without an account","منتجات جديدة":"New products","الكل":"All","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pants","سترات":"Jackets","فساتين":"Dresses","إكسسوارات":"Accessories","اسم متجرك":"Your shop name","اسم المنتج":"Product name","الفئة":"Category","الثمن (درهم)":"Price (MAD)","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","اعرض المنتج":"Publish product","سلتك":"Your cart","الاسم":"Name","الهاتف":"Phone","العنوان / المدينة":"Address / city","اطلب الآن":"Order now","رجال":"Men","نساء":"Women","أطفال":"Kids","القسم":"Section","أسود":"Black","أبيض":"White","رمادي":"Grey"};
