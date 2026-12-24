@@ -126,6 +126,14 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <span><button onclick="openCompare()" style="background:#fff;color:#111;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">قارن الآن</button>
       <button onclick="clearCompare()" style="background:none;color:#fff;border:1px solid #fff;border-radius:999px;padding:9px 14px;cursor:pointer">مسح</button></span>
     </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px">
+      <b>الثمن:</b>
+      <input id="priceMin" type="number" min="0" placeholder="من" style="width:90px" oninput="render()">
+      <input id="priceRange" type="range" min="0" max="1000" value="1000" step="10" style="flex:1;min-width:140px" oninput="document.getElementById('priceMax').value=this.value;render()">
+      <input id="priceMax" type="number" min="0" value="1000" style="width:90px" oninput="document.getElementById('priceRange').value=this.value;render()">
+      <span class="muted">درهم</span>
+      <button onclick="document.getElementById('priceMin').value='';document.getElementById('priceMax').value=1000;document.getElementById('priceRange').value=1000;render()" style="border:1.5px solid #111;background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:700">مسح الفلتر</button>
+    </div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -356,7 +364,8 @@ function show(v){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
 function render(){renderStoriesDeals();
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
-  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
+  const pMin=+((document.getElementById("priceMin")||{}).value||0),pMax=+((document.getElementById("priceMax")||{}).value||100000);
+  let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
   const so=$("sort")?$("sort").value:"";if(so==="asc")list=[...list].sort((a,b)=>a.price-b.price);if(so==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
