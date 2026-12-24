@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EN LIGNE SHOP — Souk dyal kolchi</title>
-<meta name="description" content="EN LIGNE SHOP — bi3 w chri b darija. Marketplace mode: ay wa7ed y7at produit dyalou w ybi3.">
+<title>EN LIGNE SHOP — سوق الجميع</title>
+<meta name="description" content="EN LIGNE SHOP — سوق إلكتروني للملابس: أي شخص يمكنه عرض منتجاته وبيعها.">
 <style>
   :root{--violet:#111111;--blue:#333333;--pink:#111111;--orange:#555555;--ink:#111827;--muted:#6b7280;--bg:#f8fafc;--card:#fff;--line:#e5e7eb}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -58,28 +58,28 @@
 <header>
   <div class="logo"><span class="mark">E</span> EN LIGNE SHOP</div>
   <nav>
-    <button data-view="shop" class="active">Boutique</button>
-    <button data-view="sell">Bi3</button>
-    <button data-view="cart">Panier (<span id="cartCount">0</span>)</button>
-    <button data-view="brand">Brand</button>
+    <button data-view="shop" class="active">المتجر</button>
+    <button data-view="sell">بيع</button>
+    <button data-view="cart">السلة (<span id="cartCount">0</span>)</button>
+    <button data-view="brand">العلامة</button>
   </nav>
 </header>
 
 <section class="hero" id="hero">
-  <h1>SOUK DYAL KOLCHI.</h1>
-  <p>Souk dyal kolchi — bi3 w chri b darija. Ay wa7ed ydkhol, y7at produit dyalou, w ybi3 bla compte wla permission.</p>
-  <button class="cta" onclick="show('sell')">7at produit dyalek</button>
-  <div class="perks"><span>🚚 Livraison l Maghrib kamel</span><span>💵 Paiement à la livraison</span><span>🛍️ Bi3 bla compte</span></div>
+  <h1>سوق الجميع.</h1>
+  <p>سوق للجميع: ادخل، اعرض منتجك، وبع دون حساب أو إذن.</p>
+  <button class="cta" onclick="show('sell')">اعرض منتجك</button>
+  <div class="perks"><span>🚚 التوصيل إلى جميع أنحاء المغرب</span><span>💵 الدفع عند الاستلام</span><span>🛍️ البيع دون حساب</span></div>
 </section>
 
 <main>
   <section id="view-shop">
-    <h2 class="section-title">Produits jdad 🔥</h2>
+    <h2 class="section-title">منتجات جديدة</h2>
     <div class="toolbar">
-      <input id="search" type="search" placeholder="9alleb 3la produit..." oninput="render()">
+      <input id="search" type="search" placeholder="ابحث عن منتج..." oninput="render()">
       <select id="cat" onchange="render()" style="max-width:200px">
-        <option value="">Kolchi</option><option>Hoodies</option><option>Sneakers</option>
-        <option>Pantalons</option><option>Vestes</option><option>Robes</option><option>Accessoires</option>
+        <option value="">الكل</option><option>هوديز</option><option>أحذية رياضية</option>
+        <option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option>
       </select>
     </div>
     <div class="grid" id="grid"></div>
@@ -87,38 +87,38 @@
 
   <section id="view-sell" class="hidden">
     <div class="panel">
-      <h2>7at produit dyalek</h2>
-      <p class="muted">Bla compte, bla permission — produit dyalek ghadi yban direct f boutique.</p>
+      <h2>اعرض منتجك</h2>
+      <p class="muted">دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.</p>
       <form id="sellForm">
-        <label>Smit boutique dyalek<input required name="seller" placeholder="Masalan: Yassine Store"></label>
-        <label>Smit produit<input required name="name" placeholder="Masalan: Hoodie oversize"></label>
+        <label>اسم متجرك<input required name="seller" placeholder="مثال: متجر ياسين"></label>
+        <label>اسم المنتج<input required name="name" placeholder="مثال: هودي واسع"></label>
         <div class="row">
-          <label>Catégorie<select name="category"><option>Hoodies</option><option>Sneakers</option><option>Pantalons</option><option>Vestes</option><option>Robes</option><option>Accessoires</option></select></label>
-          <label>Taman (MAD)<input required name="price" type="number" min="1" placeholder="299"></label>
+          <label>الفئة<select name="category"><option>هوديز</option><option>أحذية رياضية</option><option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option></select></label>
+          <label>الثمن (درهم)<input required name="price" type="number" min="1" placeholder="299"></label>
         </div>
         <div class="row">
-          <label>Tailles<input name="sizes" placeholder="S, M, L, XL" value="S, M, L, XL"></label>
-          <label>Couleurs<input name="colors" placeholder="Noir, Blanc" value="Noir, Blanc"></label>
+          <label>المقاسات<input name="sizes" placeholder="S, M, L, XL" value="S, M, L, XL"></label>
+          <label>الألوان<input name="colors" placeholder="أسود، أبيض" value="أسود، أبيض"></label>
         </div>
-        <label>Photo (lien image, ikhtiyari)<input name="photo" type="url" placeholder="https://..."></label>
-        <label>Description<textarea name="desc" rows="3" placeholder="Wasf produit dyalek..."></textarea></label>
-        <p class="muted">Commission EN LIGNE SHOP: 10% 3la kol bi3a. Masalan produit b <b id="commExample">300</b> MAD → lik <b id="commNet">270</b> MAD.</p>
-        <button class="btn coral" type="submit">7at produit</button>
+        <label>الصورة (رابط الصورة، اختياري)<input name="photo" type="url" placeholder="https://..."></label>
+        <label>الوصف<textarea name="desc" rows="3" placeholder="صف منتجك..."></textarea></label>
+        <p class="muted">عمولة EN LIGNE SHOP: 10٪ على كل عملية بيع. مثال: منتج بسعر <b id="commExample">300</b> درهم ← يصلك <b id="commNet">270</b> درهم.</p>
+        <button class="btn coral" type="submit">اعرض المنتج</button>
       </form>
     </div>
   </section>
 
   <section id="view-cart" class="hidden">
     <div class="panel">
-      <h2>Panier dyalek</h2>
+      <h2>سلتك</h2>
       <div id="cartItems"></div>
       <div class="total" id="cartTotal"></div>
       <form id="orderForm">
-        <label>Smitk<input required name="name" placeholder="Smitk l kamla"></label>
-        <label>Téléphone<input required name="phone" type="tel" placeholder="06 XX XX XX XX"></label>
-        <label>Adresse / ville<input required name="address" placeholder="Adresse dyal livraison"></label>
-        <p class="muted">Paiement à la livraison — tkhallas mli touslek commande.</p>
-        <button class="btn coral" type="submit">Commandi daba</button>
+        <label>الاسم<input required name="name" placeholder="اسمك الكامل"></label>
+        <label>الهاتف<input required name="phone" type="tel" placeholder="06 XX XX XX XX"></label>
+        <label>العنوان / المدينة<input required name="address" placeholder="عنوان التوصيل"></label>
+        <p class="muted">الدفع عند الاستلام — ادفع عندما يصلك طلبك.</p>
+        <button class="btn coral" type="submit">اطلب الآن</button>
       </form>
     </div>
   </section>
@@ -126,26 +126,26 @@
   <section id="view-brand" class="hidden">
     <div class="panel" style="text-align:center">
       <div class="logo" style="justify-content:center;color:var(--violet)"><span class="mark">E</span> EN LIGNE SHOP</div>
-      <p style="margin:14px 0"><b>Souk dyal kolchi — bi3 w chri b darija.</b></p>
-      <p class="muted">EN LIGNE SHOP hiya souk dyalna: machi boutique dyal wa7ed, souk dyal nas kamlin. Ay wa7ed ydkhol ybi3, w ay wa7ed ychri.</p>
-      <p style="margin-top:14px"><span class="badge">Noir</span> <span class="badge">Blanc</span> <span class="badge">Gris</span></p>
+      <p style="margin:14px 0"><b>سوق الجميع — اشترِ وبع بكل سهولة.</b></p>
+      <p class="muted">EN LIGNE SHOP هو سوق للجميع: ليس متجر شخص واحد، بل سوق لكل الناس. أي شخص يمكنه البيع، وأي شخص يمكنه الشراء.</p>
+      <p style="margin-top:14px"><span class="badge">أسود</span> <span class="badge">أبيض</span> <span class="badge">رمادي</span></p>
     </div>
   </section>
 </main>
 
-<footer>EN LIGNE SHOP · Souk dyal kolchi</footer>
+<footer>EN LIGNE SHOP · سوق الجميع</footer>
 <div class="toast" id="toast"></div>
 
 <script>
 const STARTERS=[
- {seller:"EN LIGNE SHOP",name:"Hoodie oversize",category:"Hoodies",price:299,sizes:"S, M, L, XL",colors:"Noir, Beige",emoji:"🧥",desc:"Hoodie tqil, coupe oversize."},
- {seller:"EN LIGNE SHOP",name:"Sneakers blanches",category:"Sneakers",price:449,sizes:"40, 41, 42, 43, 44",colors:"Blanc",emoji:"👟",desc:"Sneakers khfifa l kol nhar."},
- {seller:"EN LIGNE SHOP",name:"Cargo pantalon",category:"Pantalons",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, Noir",emoji:"👖",desc:"Cargo b jyoub kbar."},
- {seller:"EN LIGNE SHOP",name:"Manteau long",category:"Vestes",price:599,sizes:"M, L, XL",colors:"Camel, Noir",emoji:"🧥",desc:"Manteau dyal chta, dafi bzaf."},
- {seller:"EN LIGNE SHOP",name:"Veste jean",category:"Vestes",price:349,sizes:"S, M, L",colors:"Bleu",emoji:"🧥",desc:"Veste jean classique."},
- {seller:"EN LIGNE SHOP",name:"Robe été",category:"Robes",price:259,sizes:"S, M, L",colors:"Rouge, Vert",emoji:"👗",desc:"Robe khfifa l sif."},
- {seller:"EN LIGNE SHOP",name:"Survêtement complet",category:"Hoodies",price:399,sizes:"M, L, XL",colors:"Gris, Noir",emoji:"🏃",desc:"Ensemble sport kamel."},
- {seller:"EN LIGNE SHOP",name:"Sac bandoulière",category:"Accessoires",price:179,sizes:"Unique",colors:"Noir, Marron",emoji:"👜",desc:"Sac sghir, pratique l kol nhar."}
+ {seller:"EN LIGNE SHOP",name:"هودي واسع",category:"هوديز",price:299,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",desc:"هودي ثقيل بقصّة واسعة."},
+ {seller:"EN LIGNE SHOP",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
+ {seller:"EN LIGNE SHOP",name:"سروال كارغو",category:"سراويل",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",desc:"سروال كارغو بجيوب كبيرة."},
+ {seller:"EN LIGNE SHOP",name:"معطف طويل",category:"سترات",price:599,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",desc:"معطف شتوي دافئ جداً."},
+ {seller:"EN LIGNE SHOP",name:"سترة جينز",category:"سترات",price:349,sizes:"S, M, L",colors:"أزرق",emoji:"🧥",desc:"سترة جينز classique."},
+ {seller:"EN LIGNE SHOP",name:"فستان صيفي",category:"فساتين",price:259,sizes:"S, M, L",colors:"أحمر، أخضر",emoji:"👗",desc:"فستان خفيف لفصل الصيف."},
+ {seller:"EN LIGNE SHOP",name:"بدلة رياضية كاملة",category:"هوديز",price:399,sizes:"M, L, XL",colors:"رمادي, أسود",emoji:"🏃",desc:"طقم رياضي كامل."},
+ {seller:"EN LIGNE SHOP",name:"حقيبة كتف",category:"إكسسوارات",price:179,sizes:"Unique",colors:"أسود, Marron",emoji:"👜",desc:"حقيبة صغيرة عملية للاستعمال اليومي."}
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
 let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
@@ -173,25 +173,25 @@ function render(){
         <span class="seller">${p.seller}</span>
         <h3>${p.name}</h3>
         <p class="muted">${p.desc||""}</p>
-        <div class="price">${p.price} MAD</div>
+        <div class="price">${p.price} درهم</div>
         <div class="row"><select id="size-${idx}">${sizes}</select><select id="color-${idx}">${colors}</select></div>
-        <button class="btn" onclick="addToCart(${idx})">Zid l panier</button>
+        <button class="btn" onclick="addToCart(${idx})">أضف إلى السلة</button>
       </div></article>`;
-  }).join(""):'<p class="muted">Ma kayn walo hna daba — 7at produit dyalek nta lwel!</p>';
+  }).join(""):'<p class="muted">لا يوجد شيء هنا بعد — كن أول من يعرض منتجه!</p>';
   $("cartCount").textContent=cart.length;
 }
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,size:$("size-"+i).value,color:$("color-"+i).value});
-  save();render();toast("Tzad l panier ✓");
+  save();render();toast("أُضيف إلى السلة ✓");
 }
 function renderCart(){
   $("cartItems").innerHTML=cart.length?cart.map((it,i)=>`
     <div class="cart-item"><span><b>${it.name}</b><br><span class="muted">${it.seller} · ${it.size} · ${it.color}</span></span>
-    <span><b>${it.price} MAD</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
-    :'<p class="muted">Panier khawi — zid chi produit men boutique.</p>';
+    <span><b>${it.price} درهم</b> <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join("")
+    :'<p class="muted">السلة فارغة — أضف منتجاً من المتجر.</p>';
   const total=cart.reduce((s,it)=>s+it.price,0);
-  $("cartTotal").textContent=cart.length?`Total: ${total} MAD (+ livraison)`:"";
+  $("cartTotal").textContent=cart.length?`المجموع: ${total} درهم (+ التوصيل)`:"";
   $("cartCount").textContent=cart.length;
 }
 function removeItem(i){cart.splice(i,1);save();renderCart();render();}
@@ -203,14 +203,14 @@ $("sellForm").addEventListener("submit",e=>{
   e.preventDefault();
   const f=new FormData(e.target);
   products.unshift({seller:f.get("seller"),name:f.get("name"),category:f.get("category"),price:+f.get("price"),
-    sizes:f.get("sizes")||"Unique",colors:f.get("colors")||"—",photo:f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""});
-  save();e.target.reset();render();show("shop");toast("Produit dyalek t7at w ban f boutique ✓");
+    sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""});
+  save();e.target.reset();render();show("shop");toast("تم نشر منتجك وظهر في المتجر ✓");
 });
 $("orderForm").addEventListener("submit",e=>{
   e.preventDefault();
-  if(!cart.length){toast("Panier khawi");return;}
+  if(!cart.length){toast("السلة فارغة");return;}
   cart=[];save();renderCart();render();e.target.reset();
-  toast("Commande twaslat! Ghadi ntaslou bik l confirmation ✓");
+  toast("تم استلام طلبك! سنتصل بك للتأكيد ✓");
 });
 render();
 </script>
