@@ -459,7 +459,7 @@ function show(v){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
-function render(){renderStoriesDeals();renderExtras();
+function render(){renderStoriesDeals();renderExtras();if(window.curLang&&curLang!=="ar")setTimeout(()=>setLang(curLang),0);
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
   const pMin=+((document.getElementById("priceMin")||{}).value||0),pMax=+((document.getElementById("priceMax")||{}).value||100000);
   let list=[...products].sort((a,b)=>(b.sponsored?1:0)-(a.sponsored?1:0)).filter(p=>p.price>=pMin&&p.price<=pMax&&(!window.sizeFilter||p.sizes.split(",").map(x=>x.trim()).includes(window.sizeFilter))&&(!window.colorFilter||p.colors.includes(window.colorFilter))&&(!window.aud||(window.aud==="fav"?favs.includes(p.name):p.audience===window.aud))&&(!c||p.category===c)&&(p.name+" "+p.seller+" "+(p.city||"")).toLowerCase().includes(q));
@@ -953,6 +953,30 @@ if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
 const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","رجال":"Hommes","نساء":"Femmes","أطفال":"Enfants","القسم":"Section","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
 const EN={"المتجر":"Shop","بيع":"Sell","العلامة":"Brand","سوق الجميع.":"EVERYONE'S MARKET.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Come in, list your product, and sell with no account or permission.","اعرض منتجك":"List your product","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Delivery all over Morocco","💵 الدفع عند الاستلام":"💵 Cash on delivery","🛍️ البيع دون حساب":"🛍️ Sell without an account","منتجات جديدة":"New products","الكل":"All","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pants","سترات":"Jackets","فساتين":"Dresses","إكسسوارات":"Accessories","اسم متجرك":"Your shop name","اسم المنتج":"Product name","الفئة":"Category","الثمن (درهم)":"Price (MAD)","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","اعرض المنتج":"Publish product","سلتك":"Your cart","الاسم":"Name","الهاتف":"Phone","العنوان / المدينة":"Address / city","اطلب الآن":"Order now","رجال":"Men","نساء":"Women","أطفال":"Kids","القسم":"Section","أسود":"Black","أبيض":"White","رمادي":"Grey"};
 const ES={"المتجر":"Tienda","بيع":"Vender","العلامة":"Marca","سوق الجميع.":"EL MERCADO DE TODOS.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entra, publica tu producto y vende sin cuenta ni permiso.","اعرض منتجك":"Publica tu producto","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Envío a todo Marruecos","💵 الدفع عند الاستلام":"💵 Pago contra entrega","🛍️ البيع دون حساب":"🛍️ Vende sin cuenta","منتجات جديدة":"Productos nuevos","الكل":"Todo","هوديز":"Sudaderas","أحذية رياضية":"Zapatillas","سراويل":"Pantalones","سترات":"Chaquetas","فساتين":"Vestidos","إكسسوارات":"Accesorios","اسم متجرك":"Nombre de tu tienda","اسم المنتج":"Nombre del producto","الفئة":"Categoría","الثمن (درهم)":"Precio (MAD)","المقاسات":"Tallas","الألوان":"Colores","الوصف":"Descripción","اعرض المنتج":"Publicar producto","سلتك":"Tu carrito","الاسم":"Nombre","الهاتف":"Teléfono","العنوان / المدينة":"Dirección / ciudad","اطلب الآن":"Pedir ahora","رجال":"Hombres","نساء":"Mujeres","أطفال":"Niños","القسم":"Sección","أسود":"Negro","أبيض":"Blanco","رمادي":"Gris"};
+
+Object.assign(FR,{
+"بدلة أطفال رياضية":"Ensemble sport enfant","بدلة رياضية كاملة":"Ensemble sport complet","تنورة صيفية":"Jupe d'été",
+"تيشيرت قطني أبيض":"T-shirt coton blanc","جاكيت جلد":"Veste en cuir","جاكيت شتوي":"Veste d'hiver",
+"حذاء أطفال":"Chaussures enfant","حذاء بكعب":"Chaussures à talons","حذاء جلد كلاسيكي":"Chaussures cuir classiques",
+"حذاء رياضي أبيض":"Sneakers blanches","حقيبة كتف":"Sac bandoulière","حقيبة يد جلدية":"Sac à main en cuir",
+"ساعة يد أنيقة":"Montre élégante","سترة جينز":"Veste en jean","سروال كارغو":"Pantalon cargo",
+"عطر فاخر":"Parfum de luxe","فستان بنات":"Robe fille","فستان سهرة":"Robe de soirée","فستان صيفي":"Robe d'été",
+"قميص كلاسيكي":"Chemise classique","معطف طويل":"Manteau long","نظارات شمسية":"Lunettes de soleil",
+"هودي أطفال":"Hoodie enfant","هودي واسع":"Hoodie ample",
+"المفضلة ❤️":"Favoris ❤️","الترتيب: الأحدث":"Tri : récents","الثمن من الأقل":"Prix croissant","الثمن من الأعلى":"Prix décroissant",
+"خريطة البائعين":"Carte des vendeurs","الفلاتر — المقاس · اللون · الثمن":"Filtres — taille · couleur · prix",
+"المقاس:":"Taille :","اللون:":"Couleur :","الثمن:":"Prix :","درهم":"MAD","أضف إلى السلة":"Ajouter au panier",
+"باقي":"Reste","في المخزون":"en stock","نفد المخزون":"Rupture de stock","مشاركة المنتج":"Partager",
+"عروض اليوم":"Offres du jour","ينتهي بعد":"Se termine dans","تخفيضات: حتى -33٪ على منتجات مختارة":"Soldes : jusqu'à -33% sur une sélection",
+"المزيد — مباشر · مزادات · هدايا · مدونة ▾":"Plus — live · enchères · cadeaux · blog ▾",
+"التسوق المباشر":"Shopping en direct","المزادات":"Enchères","بطاقات الهدايا والإحالة":"Cartes cadeaux et parrainage",
+"مدونة الموضة":"Blog mode","الأسئلة الشائعة":"Questions fréquentes","النشرة البريدية":"Newsletter",
+"من نحن":"À propos","واتساب":"WhatsApp","مموّل":"Sponsorisé","الجملة":"Gros","ابحث عن منتج...":"Chercher un produit...",
+"أزرق":"Bleu","أحمر":"Rouge","وردي":"Rose","بني":"Marron","بيج":"Beige","أخضر":"Vert","ذهبي":"Doré","فضي":"Argenté",
+"الدار البيضاء":"Casablanca","الرباط":"Rabat","مراكش":"Marrakech","فاس":"Fès","أكادير":"Agadir","طنجة":"Tanger","مدينة أخرى":"Autre ville",
+"مدينة البائع":"Ville du vendeur","كمية المخزون":"Quantité en stock","ثمن الجملة (اختياري)":"Prix de gros (optionnel)",
+"أقل كمية للجملة":"Quantité min. gros","منتج مموّل ⭐ (50 درهم/أسبوع عبر واتساب)":"Produit sponsorisé ⭐ (50 MAD/semaine via WhatsApp)"
+});
 const DICTS={fr:FR,en:EN,es:ES};
 let curLang="ar";
 function setLang(l){
@@ -961,7 +985,9 @@ function setLang(l){
   const dict=l==="ar"?Object.fromEntries(Object.entries(DICTS[curLang]||{}).map(([a,f])=>[f,a])):DICTS[l];
   curLang=l;
   document.querySelectorAll("body *").forEach(el=>{
-    el.childNodes.forEach(n=>{if(n.nodeType===3){const t=n.textContent.trim();if(dict[t])n.textContent=n.textContent.replace(t,dict[t]);}});
+    el.childNodes.forEach(n=>{if(n.nodeType===3){let t=n.textContent;
+      Object.entries(dict).sort((a,b)=>b[0].length-a[0].length).forEach(([a,f])=>{if(t.includes(a))t=t.split(a).join(f);});
+      n.textContent=t;}});
   });
   $("search").placeholder={ar:"ابحث عن منتج...",fr:"Chercher un produit...",en:"Search a product...",es:"Buscar un producto..."}[l];
 }
