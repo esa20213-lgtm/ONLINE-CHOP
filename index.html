@@ -91,7 +91,7 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <button class="badge aud" data-aud="fav" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">المفضلة ❤️</button>
     </div>
     <div class="toolbar">
-      <input id="search" type="search" placeholder="ابحث عن منتج..." oninput="render()">
+      <input id="search" type="search" placeholder="ابحث عن منتج..." oninput="render()"><button onclick="voiceSearch()" title="بحث بالصوت" style="flex:0 0 52px;background:#111;color:#fff;border:0;border-radius:12px;font-size:20px;cursor:pointer">🎤</button>
       <select id="cat" onchange="render()" style="max-width:200px">
         <option value="">الكل</option><option>هوديز</option><option>أحذية رياضية</option>
         <option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option>
@@ -232,6 +232,7 @@ function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud"
 function rate(i,n){ratings[products[i].name]=n;localStorage.setItem("soukna_ratings",JSON.stringify(ratings));render();toast("شكراً على تقييمك ⭐");}
 function toggleFav(i){const n=products[i].name;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem("soukna_favs",JSON.stringify(favs));render();}
 function shareP(i){const p=products[i];const t=p.name+" — "+p.price+" درهم في EN LIGNE SHOP";if(navigator.share)navigator.share({title:p.name,text:t,url:location.href});else{navigator.clipboard&&navigator.clipboard.writeText(t+" "+location.href);toast("تم نسخ رابط المنتج ✓");}}
+function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("البحث بالصوت غير مدعوم في هذا المتصفح");return;}const r=new SR();r.lang="ar-MA";r.onresult=e=>{$("search").value=e.results[0][0].transcript;render();};r.start();toast("تحدث الآن 🎤");}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
