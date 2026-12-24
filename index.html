@@ -398,7 +398,7 @@ async function loadOrders(){
     if(!r.ok){box.innerHTML='<p class="muted">لا يمكن عرض الطلبات الآن.</p>';return;}
     const rows=await r.json();
     if(!rows.length){box.innerHTML='<p class="muted">لا توجد طلبات بعد.</p>';return;}
-    box.innerHTML=rows.map(o=>`<div class="cart-item"><span><b>${o.customer}</b> · ${o.phone}<br><span class="muted">${o.address} · ${o.code||""} · ${o.status||"جديد"}</span><br>${(o.items||"").replace(/\n/g,"<br>")}<br><button onclick="setOrderStatus(${o.id},'قيد التحضير')" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">قيد التحضير</button> <button onclick="setOrderStatus(${o.id},'في الطريق')" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">في الطريق</button> <button onclick="setOrderStatus(${o.id},'تم التوصيل')" style="border:1px solid #111;background:#111;color:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">تم التوصيل</button></span><b>${o.total} درهم</b></div>`).join("");
+    window._orders=rows;box.innerHTML=rows.map(o=>`<div class="cart-item"><span><b>${o.customer}</b> · ${o.phone}<br><span class="muted">${o.address} · ${o.code||""} · ${o.status||"جديد"}</span><br>${(o.items||"").replace(/\n/g,"<br>")}<br><button onclick="setOrderStatus(${o.id},'قيد التحضير')" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">قيد التحضير</button> <button onclick="setOrderStatus(${o.id},'في الطريق')" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">في الطريق</button> <button onclick="setOrderStatus(${o.id},'تم التوصيل')" style="border:1px solid #111;background:#111;color:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">تم التوصيل</button> <button onclick="printInvoice(${o.id})" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer">🧾 فاتورة PDF</button></span><b>${o.total} درهم</b></div>`).join("");
   }catch(e){box.innerHTML='<p class="muted">وقع خطأ في الاتصال.</p>';}
 }
 async function loadStats(){
@@ -556,6 +556,20 @@ async function checkNewOrders(){
   }catch(e){}
 }
 setInterval(checkNewOrders,60000);
+function printInvoice(id){
+  const o=(window._orders||[]).find(x=>x.id===id);if(!o)return;
+  const w=window.open("","_blank");
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ${o.code||o.id}</title>
+  <style>body{font-family:system-ui;padding:40px;color:#111}h1{margin:0}.head{display:flex;justify-content:space-between;border-bottom:3px solid #111;padding-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ddd;padding:10px;text-align:right}.total{font-size:22px;font-weight:900;margin-top:18px;text-align:left}</style></head><body>
+  <div class="head"><div><h1>EN LIGNE SHOP</h1><p>enligneshop.com · 0684657467</p></div>
+  <div><h2>فاتورة</h2><p>رقم الطلب: ${o.code||o.id}<br>التاريخ: ${(o.created_at||"").slice(0,10)}</p></div></div>
+  <p><b>الزبون:</b> ${o.customer}<br><b>الهاتف:</b> ${o.phone}<br><b>العنوان:</b> ${o.address}</p>
+  <table><tr><th>المنتجات</th></tr><tr><td>${(o.items||"").replace(/\n/g,"<br>")}</td></tr></table>
+  <p class="total">المجموع: ${o.total} درهم</p>
+  <p>شكراً لثقتكم في EN LIGNE SHOP</p>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,qty:1,size:$("size-"+i).value,color:$("color-"+i).value});
