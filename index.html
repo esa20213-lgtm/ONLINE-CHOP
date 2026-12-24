@@ -216,6 +216,7 @@ const STARTERS=[
  {seller:"EN LIGNE SHOP",audience:"نساء",name:"جاكيت جلد",category:"سترات",price:549,sizes:"S, M, L",colors:"أسود",emoji:"🧥",photo:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80&auto=format&fit=crop",desc:"جاكيت جلد بجودة عالية."}
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
+STARTERS.forEach(st=>{if(!products.some(p=>p.name===st.name))products.push(st);});
 let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
 let ratings=JSON.parse(localStorage.getItem("soukna_ratings")||"{}");
 let favs=JSON.parse(localStorage.getItem("soukna_favs")||"[]");
