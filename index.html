@@ -76,6 +76,12 @@
 <main>
   <section id="view-shop">
     <h2 class="section-title">منتجات جديدة</h2>
+    <div class="perks" style="justify-content:flex-start;margin:0 0 16px">
+      <button class="badge aud active" data-aud="" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px;background:#111;color:#fff">الكل</button>
+      <button class="badge aud" data-aud="رجال" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">رجال</button>
+      <button class="badge aud" data-aud="نساء" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">نساء</button>
+      <button class="badge aud" data-aud="أطفال" onclick="setAud(this)" style="border:0;cursor:pointer;padding:9px 18px;font-size:14px">أطفال</button>
+    </div>
     <div class="toolbar">
       <input id="search" type="search" placeholder="ابحث عن منتج..." oninput="render()">
       <select id="cat" onchange="render()" style="max-width:200px">
@@ -95,6 +101,7 @@
         <label>اسم المنتج<input required name="name" placeholder="مثال: هودي واسع"></label>
         <div class="row">
           <label>الفئة<select name="category"><option>هوديز</option><option>أحذية رياضية</option><option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option></select></label>
+          <label>القسم<select name="audience"><option>رجال</option><option>نساء</option><option>أطفال</option></select></label>
           <label>الثمن (درهم)<input required name="price" type="number" min="1" placeholder="299"></label>
         </div>
         <div class="row">
@@ -139,14 +146,14 @@
 
 <script>
 const STARTERS=[
- {seller:"EN LIGNE SHOP",name:"هودي واسع",category:"هوديز",price:299,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",desc:"هودي ثقيل بقصّة واسعة."},
- {seller:"EN LIGNE SHOP",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
- {seller:"EN LIGNE SHOP",name:"سروال كارغو",category:"سراويل",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",desc:"سروال كارغو بجيوب كبيرة."},
- {seller:"EN LIGNE SHOP",name:"معطف طويل",category:"سترات",price:599,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",desc:"معطف شتوي دافئ جداً."},
- {seller:"EN LIGNE SHOP",name:"سترة جينز",category:"سترات",price:349,sizes:"S, M, L",colors:"أزرق",emoji:"🧥",desc:"سترة جينز classique."},
- {seller:"EN LIGNE SHOP",name:"فستان صيفي",category:"فساتين",price:259,sizes:"S, M, L",colors:"أحمر، أخضر",emoji:"👗",desc:"فستان خفيف لفصل الصيف."},
- {seller:"EN LIGNE SHOP",name:"بدلة رياضية كاملة",category:"هوديز",price:399,sizes:"M, L, XL",colors:"رمادي, أسود",emoji:"🏃",desc:"طقم رياضي كامل."},
- {seller:"EN LIGNE SHOP",name:"حقيبة كتف",category:"إكسسوارات",price:179,sizes:"Unique",colors:"أسود, Marron",emoji:"👜",desc:"حقيبة صغيرة عملية للاستعمال اليومي."}
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"هودي واسع",category:"هوديز",price:299,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",desc:"هودي ثقيل بقصّة واسعة."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"سروال كارغو",category:"سراويل",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",desc:"سروال كارغو بجيوب كبيرة."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"معطف طويل",category:"سترات",price:599,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",desc:"معطف شتوي دافئ جداً."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"سترة جينز",category:"سترات",price:349,sizes:"S, M, L",colors:"أزرق",emoji:"🧥",desc:"سترة جينز classique."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"فستان صيفي",category:"فساتين",price:259,sizes:"S, M, L",colors:"أحمر، أخضر",emoji:"👗",desc:"فستان خفيف لفصل الصيف."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"بدلة رياضية كاملة",category:"هوديز",price:399,sizes:"M, L, XL",colors:"رمادي, أسود",emoji:"🏃",desc:"طقم رياضي كامل."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"حقيبة كتف",category:"إكسسوارات",price:179,sizes:"Unique",colors:"أسود, Marron",emoji:"👜",desc:"حقيبة صغيرة عملية للاستعمال اليومي."}
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
 let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
@@ -163,7 +170,7 @@ function show(v){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
 function render(){
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
-  const list=products.filter(p=>(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
+  const list=products.filter(p=>(!window.aud||p.audience===window.aud)&&(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
     const sizes=p.sizes.split(",").map(s=>`<option>${s.trim()}</option>`).join("");
@@ -181,6 +188,7 @@ function render(){
   }).join(""):'<p class="muted">لا يوجد شيء هنا بعد — كن أول من يعرض منتجه!</p>';
   $("cartCount").textContent=cart.length;
 }
+function setAud(btn){window.aud=btn.dataset.aud;document.querySelectorAll(".aud").forEach(b=>{b.style.background=b===btn?"#111":"#f3f4f6";b.style.color=b===btn?"#fff":"#111";});render();}
 function addToCart(i){
   const p=products[i];
   cart.push({name:p.name,seller:p.seller,price:+p.price,size:$("size-"+i).value,color:$("color-"+i).value});
@@ -203,7 +211,7 @@ $("sellForm").addEventListener("input",e=>{
 $("sellForm").addEventListener("submit",e=>{
   e.preventDefault();
   const f=new FormData(e.target);
-  products.unshift({seller:f.get("seller"),name:f.get("name"),category:f.get("category"),price:+f.get("price"),
+  products.unshift({seller:f.get("seller"),name:f.get("name"),category:f.get("category"),audience:f.get("audience"),price:+f.get("price"),
     sizes:f.get("sizes")||"مقاس واحد",colors:f.get("colors")||"—",photo:f.get("photo")||"",emoji:"👕",desc:f.get("desc")||""});
   save();e.target.reset();render();show("shop");toast("تم نشر منتجك وظهر في المتجر ✓");
 });
@@ -215,9 +223,9 @@ $("orderForm").addEventListener("submit",e=>{
 });
 render();
 
-const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
-const EN={"المتجر":"Shop","بيع":"Sell","العلامة":"Brand","سوق الجميع.":"EVERYONE'S MARKET.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Come in, list your product, and sell with no account or permission.","اعرض منتجك":"List your product","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Delivery all over Morocco","💵 الدفع عند الاستلام":"💵 Cash on delivery","🛍️ البيع دون حساب":"🛍️ Sell without an account","منتجات جديدة":"New products","الكل":"All","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pants","سترات":"Jackets","فساتين":"Dresses","إكسسوارات":"Accessories","اسم متجرك":"Your shop name","اسم المنتج":"Product name","الفئة":"Category","الثمن (درهم)":"Price (MAD)","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","اعرض المنتج":"Publish product","سلتك":"Your cart","الاسم":"Name","الهاتف":"Phone","العنوان / المدينة":"Address / city","اطلب الآن":"Order now","أسود":"Black","أبيض":"White","رمادي":"Grey"};
-const ES={"المتجر":"Tienda","بيع":"Vender","العلامة":"Marca","سوق الجميع.":"EL MERCADO DE TODOS.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entra, publica tu producto y vende sin cuenta ni permiso.","اعرض منتجك":"Publica tu producto","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Envío a todo Marruecos","💵 الدفع عند الاستلام":"💵 Pago contra entrega","🛍️ البيع دون حساب":"🛍️ Vende sin cuenta","منتجات جديدة":"Productos nuevos","الكل":"Todo","هوديز":"Sudaderas","أحذية رياضية":"Zapatillas","سراويل":"Pantalones","سترات":"Chaquetas","فساتين":"Vestidos","إكسسوارات":"Accesorios","اسم متجرك":"Nombre de tu tienda","اسم المنتج":"Nombre del producto","الفئة":"Categoría","الثمن (درهم)":"Precio (MAD)","المقاسات":"Tallas","الألوان":"Colores","الوصف":"Descripción","اعرض المنتج":"Publicar producto","سلتك":"Tu carrito","الاسم":"Nombre","الهاتف":"Teléfono","العنوان / المدينة":"Dirección / ciudad","اطلب الآن":"Pedir ahora","أسود":"Negro","أبيض":"Blanco","رمادي":"Gris"};
+const FR={"المتجر":"Boutique","بيع":"Vendre","السلة":"Panier","العلامة":"Marque","سوق الجميع.":"LE SOUK DE TOUT LE MONDE.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entre, mets ton produit, et vends sans compte ni permission.","اعرض منتجك":"Mets ton produit","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Livraison partout au Maroc","💵 الدفع عند الاستلام":"💵 Paiement à la livraison","🛍️ البيع دون حساب":"🛍️ Vendre sans compte","منتجات جديدة":"Nouveaux produits","الكل":"Tout","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pantalons","سترات":"Vestes","فساتين":"Robes","إكسسوارات":"Accessoires","دون حساب ودون إذن — سيظهر منتجك مباشرة في المتجر.":"Sans compte ni permission — ton produit apparaîtra directement dans la boutique.","اسم متجرك":"Nom de ta boutique","اسم المنتج":"Nom du produit","الفئة":"Catégorie","الثمن (درهم)":"Prix (MAD)","المقاسات":"Tailles","الألوان":"Couleurs","الصورة (رابط الصورة، اختياري)":"Photo (lien image, optionnel)","الوصف":"Description","اعرض المنتج":"Publier le produit","سلتك":"Ton panier","الاسم":"Nom","الهاتف":"Téléphone","العنوان / المدينة":"Adresse / ville","الدفع عند الاستلام — ادفع عندما يصلك طلبك.":"Paiement à la livraison — paie quand ta commande arrive.","اطلب الآن":"Commander","سوق الجميع — اشترِ وبع بكل سهولة.":"Le souk de tout le monde — achète et vends facilement.","رجال":"Hommes","نساء":"Femmes","أطفال":"Enfants","القسم":"Section","أسود":"Noir","أبيض":"Blanc","رمادي":"Gris","EN LIGNE SHOP · سوق الجميع":"EN LIGNE SHOP · Le souk de tout le monde"};
+const EN={"المتجر":"Shop","بيع":"Sell","العلامة":"Brand","سوق الجميع.":"EVERYONE'S MARKET.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Come in, list your product, and sell with no account or permission.","اعرض منتجك":"List your product","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Delivery all over Morocco","💵 الدفع عند الاستلام":"💵 Cash on delivery","🛍️ البيع دون حساب":"🛍️ Sell without an account","منتجات جديدة":"New products","الكل":"All","هوديز":"Hoodies","أحذية رياضية":"Sneakers","سراويل":"Pants","سترات":"Jackets","فساتين":"Dresses","إكسسوارات":"Accessories","اسم متجرك":"Your shop name","اسم المنتج":"Product name","الفئة":"Category","الثمن (درهم)":"Price (MAD)","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","اعرض المنتج":"Publish product","سلتك":"Your cart","الاسم":"Name","الهاتف":"Phone","العنوان / المدينة":"Address / city","اطلب الآن":"Order now","رجال":"Men","نساء":"Women","أطفال":"Kids","القسم":"Section","أسود":"Black","أبيض":"White","رمادي":"Grey"};
+const ES={"المتجر":"Tienda","بيع":"Vender","العلامة":"Marca","سوق الجميع.":"EL MERCADO DE TODOS.","ادخل، اعرض منتجك، وبع دون حساب أو إذن":"Entra, publica tu producto y vende sin cuenta ni permiso.","اعرض منتجك":"Publica tu producto","🚚 التوصيل إلى جميع أنحاء المغرب":"🚚 Envío a todo Marruecos","💵 الدفع عند الاستلام":"💵 Pago contra entrega","🛍️ البيع دون حساب":"🛍️ Vende sin cuenta","منتجات جديدة":"Productos nuevos","الكل":"Todo","هوديز":"Sudaderas","أحذية رياضية":"Zapatillas","سراويل":"Pantalones","سترات":"Chaquetas","فساتين":"Vestidos","إكسسوارات":"Accesorios","اسم متجرك":"Nombre de tu tienda","اسم المنتج":"Nombre del producto","الفئة":"Categoría","الثمن (درهم)":"Precio (MAD)","المقاسات":"Tallas","الألوان":"Colores","الوصف":"Descripción","اعرض المنتج":"Publicar producto","سلتك":"Tu carrito","الاسم":"Nombre","الهاتف":"Teléfono","العنوان / المدينة":"Dirección / ciudad","اطلب الآن":"Pedir ahora","رجال":"Hombres","نساء":"Mujeres","أطفال":"Niños","القسم":"Sección","أسود":"Negro","أبيض":"Blanco","رمادي":"Gris"};
 const DICTS={fr:FR,en:EN,es:ES};
 let curLang="ar";
 function setLang(l){
