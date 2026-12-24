@@ -88,6 +88,9 @@
         <option value="">الكل</option><option>هوديز</option><option>أحذية رياضية</option>
         <option>سراويل</option><option>سترات</option><option>فساتين</option><option>إكسسوارات</option>
       </select>
+      <select id="sort" onchange="render()" style="max-width:210px">
+        <option value="">الترتيب: الأحدث</option><option value="asc">الثمن: من الأقل</option><option value="desc">الثمن: من الأعلى</option>
+      </select>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -170,7 +173,8 @@ function show(v){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
 function render(){
   const q=($("search").value||"").toLowerCase(),c=$("cat").value;
-  const list=products.filter(p=>(!window.aud||p.audience===window.aud)&&(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
+  let list=products.filter(p=>(!window.aud||p.audience===window.aud)&&(!c||p.category===c)&&(p.name+" "+p.seller).toLowerCase().includes(q));
+  const so=$("sort")?$("sort").value:"";if(so==="asc")list=[...list].sort((a,b)=>a.price-b.price);if(so==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   $("grid").innerHTML=list.length?list.map((p,i)=>{
     const idx=products.indexOf(p);
     const sizes=p.sizes.split(",").map(s=>`<option>${s.trim()}</option>`).join("");
