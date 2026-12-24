@@ -167,6 +167,11 @@ body.dark{background:#0a0a0a;color:#f5f5f5}
       <div id="ordersResult" style="margin-top:14px"></div>
     </div>
     <div class="panel" style="margin-top:18px">
+      <h2>رسائل الزبناء 💬</h2>
+      <button class="btn" onclick="loadMessages()">عرض الرسائل</button>
+      <div id="messagesResult" style="margin-top:14px"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
       <h2>إحصائيات المنصة</h2>
       <div id="statsResult" style="margin-top:12px"></div>
       <button class="btn" onclick="loadStats()">تحديث الإحصائيات</button>
@@ -423,6 +428,13 @@ function openProduct(i){
       <p>${p.desc||""}</p>
       <p class="muted">المقاسات: ${p.sizes}<br>الألوان: ${p.colors}</p>
       <button class="btn coral" onclick="addToCart(${i});closeProduct()">أضف إلى السلة</button>
+      <h3 style="margin:20px 0 10px">الدردشة مع البائع 💬</h3>
+      <div id="chatBox" style="max-height:220px;overflow:auto;border:1px solid #e5e7eb;border-radius:14px;padding:12px"><p class="muted">اكتب اسمك ورسالتك للبائع.</p></div>
+      <div class="row" style="margin-top:10px">
+        <input id="chatName" placeholder="اسمك">
+        <input id="chatMsg" placeholder="رسالتك للبائع...">
+      </div>
+      <button class="btn" onclick="sendChat(${i})">إرسال الرسالة</button>
       <h3 style="margin:20px 0 10px">تعليقات الزبناء</h3>
       <div id="reviewsBox"><p class="muted">جاري تحميل التعليقات...</p></div>
       <div class="row" style="margin-top:12px">
@@ -461,6 +473,39 @@ async function addReview(i){
     if(r.ok){toast("تم نشر تعليقك ✓");loadReviews(p.name);}
     else toast("وقع خطأ، حاول مرة أخرى");
   }catch(e){toast("وقع خطأ في الاتصال");}
+}
+async function sendChat(i){
+  const p=products[i];
+  const customer=document.getElementById("chatName").value.trim();
+  const message=document.getElementById("chatMsg").value.trim();
+  if(!customer||!message){toast("ادخل اسمك ورسالتك");return;}
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/messages",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({seller:p.seller,product:p.name,customer,message})});
+    if(r.ok){toast("تم إرسال رسالتك للبائع ✓");document.getElementById("chatMsg").value="";loadChat(p,customer);}
+    else toast("وقع خطأ، حاول مرة أخرى");
+  }catch(e){toast("وقع خطأ في الاتصال");}
+}
+async function loadChat(p,customer){
+  const box=document.getElementById("chatBox");if(!box)return;
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/messages?select=*&product=eq."+encodeURIComponent(p.name)+"&customer=eq."+encodeURIComponent(customer)+"&order=created_at.asc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    const rows=r.ok?await r.json():[];
+    if(rows.length)box.innerHTML=rows.map(x=>`<p style="margin:6px 0"><b>${x.reply?"البائع":x.customer}:</b> ${x.reply||x.message}</p>`).join("");
+  }catch(e){}
+}
+async function loadMessages(){
+  const box=document.getElementById("messagesResult");
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/messages?select=*&order=created_at.desc",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    const rows=r.ok?await r.json():[];
+    if(!rows.length){box.innerHTML='<p class="muted">لا توجد رسائل بعد.</p>';return;}
+    box.innerHTML=rows.map(x=>`<div class="cart-item"><span><b>${x.customer}</b> · ${x.product}<br>${x.message}${x.reply?`<br><span class="muted">ردك: ${x.reply}</span>`:""}<br><button onclick="replyMessage(${x.id})" style="border:1px solid #111;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer">رد</button></span></div>`).join("");
+  }catch(e){box.innerHTML='<p class="muted">وقع خطأ في الاتصال.</p>';}
+}
+async function replyMessage(id){
+  const reply=prompt("اكتب ردك على الزبون");if(!reply)return;
+  try{await fetch(SB_URL+"/rest/v1/messages?id=eq."+id,{method:"PATCH",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({reply})});}catch(e){}
+  loadMessages();toast("تم إرسال الرد ✓");
 }
 function closeProduct(){document.getElementById("productModal").style.display="none";}
 document.getElementById("productModal").addEventListener("click",e=>{if(e.target.id==="productModal")closeProduct();});
