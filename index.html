@@ -146,14 +146,14 @@
 
 <script>
 const STARTERS=[
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"هودي واسع",category:"هوديز",price:299,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",desc:"هودي ثقيل بقصّة واسعة."},
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"سروال كارغو",category:"سراويل",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",desc:"سروال كارغو بجيوب كبيرة."},
- {seller:"EN LIGNE SHOP",audience:"نساء",name:"معطف طويل",category:"سترات",price:599,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",desc:"معطف شتوي دافئ جداً."},
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"سترة جينز",category:"سترات",price:349,sizes:"S, M, L",colors:"أزرق",emoji:"🧥",desc:"سترة جينز classique."},
- {seller:"EN LIGNE SHOP",audience:"نساء",name:"فستان صيفي",category:"فساتين",price:259,sizes:"S, M, L",colors:"أحمر، أخضر",emoji:"👗",desc:"فستان خفيف لفصل الصيف."},
- {seller:"EN LIGNE SHOP",audience:"رجال",name:"بدلة رياضية كاملة",category:"هوديز",price:399,sizes:"M, L, XL",colors:"رمادي, أسود",emoji:"🏃",desc:"طقم رياضي كامل."},
- {seller:"EN LIGNE SHOP",audience:"نساء",name:"حقيبة كتف",category:"إكسسوارات",price:179,sizes:"Unique",colors:"أسود, Marron",emoji:"👜",desc:"حقيبة صغيرة عملية للاستعمال اليومي."}
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"هودي واسع",category:"هوديز",price:299,sizes:"S, M, L, XL",colors:"أسود, Beige",emoji:"🧥",photo:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80&auto=format&fit=crop",desc:"هودي ثقيل بقصّة واسعة."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"حذاء رياضي أبيض",category:"أحذية رياضية",price:449,sizes:"40, 41, 42, 43, 44",colors:"أبيض",emoji:"👟",photo:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop",desc:"حذاء رياضي خفيف للاستعمال اليومي."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"سروال كارغو",category:"سراويل",price:279,sizes:"30, 32, 34, 36",colors:"Kaki, أسود",emoji:"👖",photo:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&q=80&auto=format&fit=crop",desc:"سروال كارغو بجيوب كبيرة."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"معطف طويل",category:"سترات",price:599,sizes:"M, L, XL",colors:"Camel, أسود",emoji:"🧥",photo:"https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80&auto=format&fit=crop",desc:"معطف شتوي دافئ جداً."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"سترة جينز",category:"سترات",price:349,sizes:"S, M, L",colors:"أزرق",emoji:"🧥",photo:"https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80&auto=format&fit=crop",desc:"سترة جينز classique."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"فستان صيفي",category:"فساتين",price:259,sizes:"S, M, L",colors:"أحمر، أخضر",emoji:"👗",photo:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&q=80&auto=format&fit=crop",desc:"فستان خفيف لفصل الصيف."},
+ {seller:"EN LIGNE SHOP",audience:"رجال",name:"بدلة رياضية كاملة",category:"هوديز",price:399,sizes:"M, L, XL",colors:"رمادي, أسود",emoji:"🏃",photo:"https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=600&q=80&auto=format&fit=crop",desc:"طقم رياضي كامل."},
+ {seller:"EN LIGNE SHOP",audience:"نساء",name:"حقيبة كتف",category:"إكسسوارات",price:179,sizes:"Unique",colors:"أسود, Marron",emoji:"👜",photo:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80&auto=format&fit=crop",desc:"حقيبة صغيرة عملية للاستعمال اليومي."}
 ];
 let products=JSON.parse(localStorage.getItem("soukna_products")||"null")||STARTERS;
 let cart=JSON.parse(localStorage.getItem("soukna_cart")||"[]");
